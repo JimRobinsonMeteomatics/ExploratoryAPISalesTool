@@ -42,15 +42,22 @@ npm run preview         # renders dist/preview.html (add `-- --theme=dark --icp=
 
 ## What changed in v2
 
+**Baseline.** The zip you supplied was older than the page live at `/explore-the-meteomatics-api`. v2 is built from the zip's clean source with the live-only features ported in (ROI calculator, "Verified against observations" panel, header/footer CTAs with form links, Andalusia / Po Valley / Paris locations and their snapshots), so deploying it does not regress the live page. The custom lat/lon box that the live page had already removed stays removed.
+
 | Area | Change |
 |---|---|
-| Performance | Removed the Tailwind CDN runtime (nothing used it; it injected ~300 KB of JS into the host page). Chart.js now loads only when the module nears the viewport; Prism only when a code panel is opened. |
-| Flow | The UI and data render **immediately** instead of waiting for every CDN script. If the CDN is blocked the module still works and shows a clear chart-unavailable message (and retries on the next load). |
-| UI | Brand palette (navy `#003652`, lime `#D0F083`, teal `#1D9A7E`, sky `#57A2BE`, coral `#FF6C55`), a real dark theme (the old "dark" option was identical to light), guided steps, cleaner cards, text-safe contrast, inline SVG icons instead of emoji. |
+| Performance | Removed the Tailwind CDN runtime (nothing used it; it injected ~300 KB of JS into the host page). Chart.js loads only when the module nears the viewport; Prism only when a code panel is opened. |
+| Flow | UI and data render **immediately** instead of waiting for every CDN script. If the CDN is blocked the module still works and shows a clear chart-unavailable message. |
+| UI | Meteomatics palette (navy `#003652`, lime `#D0F083`, teal `#1D9A7E`, sky `#57A2BE`, coral `#FF6C55`), a real dark theme (the old "dark" option was identical to light), guided steps, text-safe contrast, inline SVG icons instead of emoji, restyled verification and ROI sections. |
 | Accessibility | Arrow-key navigation on tab lists, tabpanel roles, no duplicate element IDs when several instances share a page, reduced-motion support. |
-| Tracking | `track_engagement` was a field with no code behind it. It now emits a `mm:track` DOM event and pushes `mm_*` events to `window.dataLayer`; optionally also a HubSpot custom behavioral event (see below). |
-| Data | The Energy presets now match the stored snapshots (North Sea / Storm Amy and Germany solar), so they show real data. Presets with no stored run say "Illustrative data" instead of "custom location". |
-| Fields | Removed `load_tailwind`; added `eyebrow` and `hubspot_event_name`; default theme is now `light`. Existing page instances keep working: unknown/removed fields are ignored by HubSpot. |
+| Tracking | `track_engagement` was a field with no code behind it. It now emits a `mm:track` DOM event and pushes `mm_*` events to `window.dataLayer`; optionally also a HubSpot custom behavioral event. |
+| Fields | Removed `load_tailwind`; added `eyebrow`, `header_cta_text`, `header_cta_url`, `hubspot_event_name`. Field defaults now equal the live page's text and form links. Default theme is `light`. |
+
+**Known gaps / next steps (by business priority: Energy → US Government → Aviation → Insurance & Ag)**
+
+- Energy is first and is the default; it has the verification study, ROI calculator and the most locations.
+- There is **no Government or Agriculture vertical** in the code yet (the live page's `data-icp="government"` silently falls back to Energy). Adding one means a new entry in `ICPS`, `PARAMS`, `LEARN`, `ROI`, a data builder, and a stored snapshot; that needs content/data decisions rather than just code.
+- `data/snapshot.json` contains stored runs for `northsea` and `desolar` (Energy) that no preset uses. `pjm` and `germany` have no stored run and show "Illustrative data".
 
 ## Engagement tracking
 
@@ -64,4 +71,4 @@ To send them to HubSpot, create a **custom behavioral event** (Enterprise) and p
 
 ## Refreshing the data snapshot
 
-The real-data snapshot lives between `/*SNAPSHOT_START*/ … /*SNAPSHOT_END*/` in `module.js` (reference copy in `data/snapshot.json`). To refresh it, replace the JSON between those markers and run `npm run validate`. The current snapshot was captured 2026-10-05.
+The real-data snapshot lives between `/*SNAPSHOT_START*/ … /*SNAPSHOT_END*/` in `module.js` (reference copy in `data/snapshot.json`). To refresh it, replace the JSON between those markers and run `npm run validate`. Captures date from 2026-10-05 and 2026-10-08.

@@ -13,7 +13,10 @@
       <h2 class="mm-title">{{ module.heading }}</h2>
       <p class="mm-subtitle">{{ module.subheading }}</p>
     </div>
-    <span class="mm-badge" data-mm="badge" role="status" aria-live="polite">Loading…</span>
+    <div class="mm-header-side">
+      <span class="mm-badge" data-mm="badge" role="status" aria-live="polite">Loading…</span>
+      {% if module.header_cta_text %}<a class="mm-btn mm-btn-primary" data-mm="cta-dyn" data-mm-loc="header" data-mm-url="{{ module.header_cta_url.href }}" data-mm-text="{{ module.header_cta_text }}" href="{{ module.header_cta_url.href }}">{{ module.header_cta_text }}</a>{% endif %}
+    </div>
   </header>
 
   <!-- ICP selector -->
@@ -31,14 +34,6 @@
     <div class="mm-control-group">
       <span class="mm-label">Location</span>
       <div class="mm-presets" data-mm="presets" role="group" aria-label="Preset locations"></div>
-    </div>
-    <div class="mm-control-group">
-      <span class="mm-label">Custom lat / lon</span>
-      <form class="mm-custom" data-mm="custom-form" novalidate>
-        <input class="mm-input" data-mm="lat" type="text" inputmode="decimal" placeholder="Lat" aria-label="Latitude">
-        <input class="mm-input" data-mm="lon" type="text" inputmode="decimal" placeholder="Lon" aria-label="Longitude">
-        <button type="submit" class="mm-btn">Go</button>
-      </form>
     </div>
     <div class="mm-control-group mm-control-switches">
       <label class="mm-switch">
@@ -71,6 +66,21 @@
       </label>
     </div>
   </div>
+
+  <!-- Verified-against-observations panel (shown for locations that have a verification study) -->
+  <section class="mm-card mm-verify" data-mm="verify" hidden aria-labelledby="mm-verify-title">
+    <div class="mm-verify-head">
+      <div>
+        <span class="mm-label">Verified against observations</span>
+        <h3 class="mm-verify-title" data-mm="verify-title"></h3>
+        <p class="mm-caption" data-mm="verify-sub"></p>
+      </div>
+      <div class="mm-verify-hero" data-mm="verify-hero"></div>
+    </div>
+    <div class="mm-seg" data-mm="verify-tabs" role="group" aria-label="Verified variable"></div>
+    <div class="mm-table-wrap"><table class="mm-table mm-verify-table" data-mm="verify-table"></table></div>
+    <p class="mm-caption" data-mm="verify-note"></p>
+  </section>
 
   <!-- View tabs -->
   <div class="mm-tabs" role="tablist" aria-label="View">
@@ -137,7 +147,7 @@
         <div class="mm-card-head"><h3 class="mm-card-title">Get every model with one tool</h3><button type="button" class="mm-btn mm-btn-ghost" data-mm-copy="query">Copy</button></div>
         <pre class="mm-code"><code data-mm="lab-query"></code></pre>
       </div>
-      <p class="mm-cta-row"><a class="mm-btn mm-btn-primary" data-mm="cta-dyn" href="#">Ask for a trial</a></p>
+      <p class="mm-cta-row"><a class="mm-btn mm-btn-primary" data-mm="cta-dyn" data-mm-loc="lab" href="#">Ask for a trial</a></p>
     </div>
   </div>
 
@@ -173,7 +183,26 @@
         <li><b>Build</b>: copy the query above into your notebook or agent. The same call works for every location and model.</li>
         <li><b>Run it on your own sites</b>: your store list, assets or routes, with your own credentials and thresholds.</li>
       </ol>
-      <a class="mm-btn mm-btn-primary" data-mm="cta-dyn" href="#">Ask for a trial</a>
+      <a class="mm-btn mm-btn-primary" data-mm="cta-dyn" data-mm-loc="dev" href="#">Ask for a trial</a>
+    </div>
+  </div>
+
+  <!-- Value / ROI calculator -->
+  <div class="mm-roi-section" data-mm="roi-section">
+    <div class="mm-card mm-roi">
+      <div class="mm-card-head">
+        <h3 class="mm-card-title mm-roi-title" data-mm="roi-title">The cost of getting weather wrong</h3>
+        <label class="mm-select-wrap"><span class="mm-label">Currency</span>
+          <select class="mm-select" data-mm="roi-cur" aria-label="Currency symbol"><option value="USD">USD $</option><option value="EUR">EUR €</option><option value="CHF">CHF</option><option value="GBP">GBP £</option></select>
+        </label>
+      </div>
+      <p class="mm-caption" data-mm="roi-intro"></p>
+      <div class="mm-roi-grid">
+        <div class="mm-roi-form" data-mm="roi-form"></div>
+        <div class="mm-roi-out" data-mm="roi-out" aria-live="polite"></div>
+      </div>
+      <p class="mm-cta-row mm-cta-wide"><a class="mm-btn mm-btn-primary" data-mm="cta-dyn" data-mm-loc="calculator" href="#">Reach out to an expert to run your numbers →</a></p>
+      <p class="mm-caption">Illustrative estimate from the numbers you enter and the editable assumptions shown. Not a quote or a guarantee. Nothing you type leaves your browser.</p>
     </div>
   </div>
 

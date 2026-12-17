@@ -13,7 +13,7 @@
     "type": "text",
     "required": false,
     "locked": false,
-    "default": "See the forecast your 10 km model can't"
+    "default": "Explore the 1 km Precision Weather Playground"
   },
   {
     "name": "subheading",
@@ -21,7 +21,7 @@
     "type": "text",
     "required": false,
     "locked": false,
-    "default": "Pick your industry, then compare a 10 km global model against Meteomatics 1 km / 90 m downscaled data."
+    "default": "Test real-world scenarios across your industry and see how Meteomatics 1 km native models compare to standard 10 km global forecasts."
   },
   {
     "name": "default_icp",
@@ -103,15 +103,15 @@
   },
   {
     "name": "cta_text",
-    "label": "CTA text",
+    "label": "Footer CTA text",
     "type": "text",
     "required": false,
     "locked": false,
-    "default": "Ask for a trial"
+    "default": "Let's talk!"
   },
   {
     "name": "cta_url",
-    "label": "CTA link",
+    "label": "Footer CTA link",
     "type": "url",
     "required": false,
     "locked": false,
@@ -121,7 +121,31 @@
     ],
     "default": {
       "content_id": null,
-      "href": "https://www.meteomatics.com/en/pricing/",
+      "href": "https://2d86ux.share-eu1.hsforms.com/2fN8-z7mbSYyBo7uM3uAQlg",
+      "type": "EXTERNAL"
+    }
+  },
+  {
+    "name": "header_cta_text",
+    "label": "Header CTA text",
+    "type": "text",
+    "required": false,
+    "locked": false,
+    "default": "Talk to a Meteomatics expert →"
+  },
+  {
+    "name": "header_cta_url",
+    "label": "Header CTA link (e.g. HubSpot form share URL)",
+    "type": "url",
+    "required": false,
+    "locked": false,
+    "supported_types": [
+      "EXTERNAL",
+      "CONTENT"
+    ],
+    "default": {
+      "content_id": null,
+      "href": "https://2d86ux.share-eu1.hsforms.com/2fN8-z7mbSYyBo7uM3uAQlg",
       "type": "EXTERNAL"
     }
   },

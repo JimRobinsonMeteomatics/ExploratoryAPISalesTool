@@ -269,3 +269,55 @@
 @media (prefers-reduced-motion: reduce) { .meteomatics-icp-sandbox * { transition: none !important; } }
 .meteomatics-icp-sandbox .mm-chip-model:disabled[aria-pressed="true"] { opacity: 1; cursor: default; }
 .meteomatics-icp-sandbox .mm-table td:first-child { white-space: nowrap; }
+
+/* Header CTA */
+.meteomatics-icp-sandbox .mm-header-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; flex: none; }
+.meteomatics-icp-sandbox.mm-narrow .mm-header-side { align-items: flex-start; }
+.meteomatics-icp-sandbox .mm-header-side .mm-btn-primary { padding: 10px 18px; }
+
+/* Verified against observations */
+.meteomatics-icp-sandbox .mm-verify { margin-bottom: 20px; }
+.meteomatics-icp-sandbox .mm-verify-head { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; justify-content: space-between; }
+.meteomatics-icp-sandbox .mm-verify-title { margin: 4px 0; font-size: 21px; font-weight: 750; line-height: 1.25; letter-spacing: -.01em !important; }
+.meteomatics-icp-sandbox .mm-verify-hero { display: flex; flex-wrap: wrap; gap: 12px; }
+.meteomatics-icp-sandbox .mm-verify-hero div { min-width: 130px; padding: 10px 16px; border-radius: 12px; background: var(--mm-on-bg); color: var(--mm-on-fg); }
+.meteomatics-icp-sandbox .mm-verify-hero b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.meteomatics-icp-sandbox .mm-verify-hero span { display: block; font-size: 12px; line-height: 1.3; opacity: .85; }
+.meteomatics-icp-sandbox .mm-verify .mm-seg { margin: 14px 0 4px; }
+.meteomatics-icp-sandbox .mm-verify-table th small { display: block; font-size: 10.5px; font-weight: 400; }
+.meteomatics-icp-sandbox .mm-verify-best td { background: var(--mm-panel-2); font-weight: 700; }
+.meteomatics-icp-sandbox .mm-vbar { display: inline-block; width: 70px; height: 8px; margin-right: 8px; border-radius: 4px; background: var(--mm-panel-2); overflow: hidden; vertical-align: middle; }
+.meteomatics-icp-sandbox .mm-vbar i { display: block; height: 100%; background: var(--mm-lo); }
+.meteomatics-icp-sandbox .mm-verify-best .mm-vbar i { background: var(--mm-hi); }
+
+/* Value calculator */
+.meteomatics-icp-sandbox .mm-roi-section { margin-top: 22px; }
+.meteomatics-icp-sandbox .mm-card-title.mm-roi-title { font-size: 22px; font-weight: 750; line-height: 1.25; letter-spacing: -.01em !important; }
+.meteomatics-icp-sandbox .mm-roi [data-mm="roi-intro"] { font-size: 14px; line-height: 1.5; }
+.meteomatics-icp-sandbox .mm-roi-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; margin: 16px 0; }
+.meteomatics-icp-sandbox.mm-narrow .mm-roi-grid { grid-template-columns: minmax(0, 1fr); }
+.meteomatics-icp-sandbox .mm-roi-group { display: block; margin: 16px 0 6px; }
+.meteomatics-icp-sandbox .mm-roi-group:first-child { margin-top: 0; }
+.meteomatics-icp-sandbox .mm-roi-field { display: block; margin-bottom: 12px; }
+.meteomatics-icp-sandbox .mm-roi-lbl { display: block; font-size: 13px; font-weight: 550; margin-bottom: 4px; }
+.meteomatics-icp-sandbox .mm-roi-inrow { display: flex; align-items: center; gap: 8px; }
+.meteomatics-icp-sandbox .mm-roi-inrow .mm-input { max-width: 160px; }
+.meteomatics-icp-sandbox .mm-roi-unit { color: var(--mm-muted); font-size: 12px; white-space: nowrap; }
+.meteomatics-icp-sandbox .mm-roi-hint { display: block; margin-top: 3px; color: var(--mm-muted); font-size: 11.5px; line-height: 1.4; }
+.meteomatics-icp-sandbox .mm-roi-out { align-self: start; padding: 20px; border-radius: var(--mm-radius); background: var(--mm-panel-2); }
+.meteomatics-icp-sandbox .mm-roi-big { margin: 4px 0; font-size: 42px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1.1; color: var(--mm-hi-text); }
+.meteomatics-icp-sandbox .mm-roi-big span { margin-left: 4px; color: var(--mm-muted); font-size: 16px; font-weight: 600; }
+.meteomatics-icp-sandbox .mm-roi-range { color: var(--mm-muted); font-size: 12.5px; }
+.meteomatics-icp-sandbox .mm-roi-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.meteomatics-icp-sandbox .mm-roi-kpis div { padding: 10px; border-radius: 10px; background: var(--mm-panel); }
+.meteomatics-icp-sandbox .mm-roi-kpis b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+.meteomatics-icp-sandbox .mm-roi-kpis span { color: var(--mm-muted); font-size: 11px; }
+.meteomatics-icp-sandbox .mm-roi-steps { margin: 0; padding: 0; list-style: none; }
+.meteomatics-icp-sandbox .mm-roi-steps li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--mm-border-strong); font-size: 13px; }
+.meteomatics-icp-sandbox .mm-roi-steps li b { text-align: right; font-variant-numeric: tabular-nums; }
+.meteomatics-icp-sandbox .mm-cta-wide { margin-top: 18px; }
+.meteomatics-icp-sandbox .mm-cta-wide .mm-btn { display: block; width: 100%; padding: 16px 24px; font-size: 17px; text-align: center; }
+.meteomatics-icp-sandbox .mm-footer .mm-cta { white-space: nowrap; }
+.meteomatics-icp-sandbox .mm-roi-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; align-content: start; }
+.meteomatics-icp-sandbox .mm-roi-form .mm-roi-group { grid-column: 1 / -1; }
+.meteomatics-icp-sandbox.mm-narrow .mm-roi-form { grid-template-columns: minmax(0, 1fr); }
