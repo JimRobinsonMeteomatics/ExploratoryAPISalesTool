@@ -1,0 +1,18 @@
+{
+  "label": "Meteomatics ICP Weather Sandbox",
+  "css_assets": [],
+  "external_js": [],
+  "global": false,
+  "help_text": "Interactive Energy / Aviation / Insurance / Retail weather sandbox comparing 10 km global models with Meteomatics 1 km downscaled data.",
+  "host_template_types": [
+    "PAGE",
+    "BLOG_POST",
+    "BLOG_LISTING"
+  ],
+  "is_available_for_new_content": true,
+  "smart_type": "NOT_SMART",
+  "tags": [
+    "Meteomatics",
+    "Interactive"
+  ]
+}

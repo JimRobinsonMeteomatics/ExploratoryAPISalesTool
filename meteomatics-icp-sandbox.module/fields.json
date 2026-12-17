@@ -1,0 +1,164 @@
+[
+  {
+    "name": "eyebrow",
+    "label": "Eyebrow text",
+    "type": "text",
+    "required": false,
+    "locked": false,
+    "default": "Meteomatics Weather API · Interactive sandbox"
+  },
+  {
+    "name": "heading",
+    "label": "Heading",
+    "type": "text",
+    "required": false,
+    "locked": false,
+    "default": "See the forecast your 10 km model can't"
+  },
+  {
+    "name": "subheading",
+    "label": "Subheading",
+    "type": "text",
+    "required": false,
+    "locked": false,
+    "default": "Pick your industry, then compare a 10 km global model against Meteomatics 1 km / 90 m downscaled data."
+  },
+  {
+    "name": "default_icp",
+    "label": "Default vertical",
+    "type": "choice",
+    "required": false,
+    "locked": false,
+    "display": "select",
+    "multiple": false,
+    "choices": [
+      [
+        "energy",
+        "Energy & Renewables"
+      ],
+      [
+        "aviation",
+        "Aviation & Flight Ops"
+      ],
+      [
+        "insurance",
+        "Insurance & Risk"
+      ],
+      [
+        "retail",
+        "Retail & Pharmacy"
+      ]
+    ],
+    "default": "energy"
+  },
+  {
+    "name": "default_horizon",
+    "label": "Default forecast window",
+    "type": "choice",
+    "required": false,
+    "locked": false,
+    "display": "select",
+    "multiple": false,
+    "choices": [
+      [
+        "24",
+        "24 hours"
+      ],
+      [
+        "48",
+        "48 hours"
+      ]
+    ],
+    "default": "48"
+  },
+  {
+    "name": "theme",
+    "label": "Theme",
+    "type": "choice",
+    "required": false,
+    "locked": false,
+    "display": "select",
+    "multiple": false,
+    "choices": [
+      [
+        "dark",
+        "Dark"
+      ],
+      [
+        "light",
+        "Light"
+      ]
+    ],
+    "default": "light",
+    "help_text": "Light matches the Meteomatics website; dark suits dark page sections."
+  },
+  {
+    "name": "show_dev_tab",
+    "label": "Show MCP & Developer tab",
+    "type": "boolean",
+    "required": false,
+    "locked": false,
+    "display": "checkbox",
+    "default": true
+  },
+  {
+    "name": "cta_text",
+    "label": "CTA text",
+    "type": "text",
+    "required": false,
+    "locked": false,
+    "default": "Ask for a trial"
+  },
+  {
+    "name": "cta_url",
+    "label": "CTA link",
+    "type": "url",
+    "required": false,
+    "locked": false,
+    "supported_types": [
+      "EXTERNAL",
+      "CONTENT"
+    ],
+    "default": {
+      "content_id": null,
+      "href": "https://www.meteomatics.com/en/pricing/",
+      "type": "EXTERNAL"
+    }
+  },
+  {
+    "name": "disclaimer",
+    "label": "Disclaimer",
+    "type": "text",
+    "required": false,
+    "locked": false,
+    "default": "Charts show a frozen snapshot of real Meteomatics data. Custom locations use synthetic illustration data. Not a forecast; this page makes no API calls."
+  },
+  {
+    "name": "show_ensemble_toggle",
+    "label": "Show ensemble forecast toggle",
+    "type": "boolean",
+    "required": false,
+    "locked": false,
+    "display": "checkbox",
+    "default": true
+  },
+  {
+    "name": "track_engagement",
+    "label": "Enable engagement tracking",
+    "type": "boolean",
+    "required": false,
+    "locked": false,
+    "display": "checkbox",
+    "default": true,
+    "help_text": "Pushes sandbox interactions to window.dataLayer and fires a \"mm:track\" DOM event."
+  },
+  {
+    "name": "hubspot_event_name",
+    "label": "HubSpot custom behavioral event name",
+    "type": "text",
+    "required": false,
+    "locked": false,
+    "help_text": "Optional. Internal name of a HubSpot custom behavioral event (e.g. pe12345678_icp_sandbox). Leave blank to skip HubSpot events.",
+    "default": ""
+  }
+]

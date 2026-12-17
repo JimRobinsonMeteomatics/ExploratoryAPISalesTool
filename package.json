@@ -1,0 +1,15 @@
+{
+  "name": "meteomatics-icp-sandbox",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Meteomatics ICP weather sandbox: a self-contained HubSpot CMS custom module.",
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "preview": "node scripts/preview.mjs && echo 'Open dist/preview.html in a browser'",
+    "preview:dark": "node scripts/preview.mjs --theme=dark",
+    "pack": "node scripts/validate.mjs && node scripts/pack.mjs",
+    "deploy": "./scripts/deploy.sh"
+  },
+  "engines": { "node": ">=18" }
+}
