@@ -1,0 +1,5 @@
+node_modules/
+dist/
+hubspot.config.yml
+.hubspot*
+.DS_Store

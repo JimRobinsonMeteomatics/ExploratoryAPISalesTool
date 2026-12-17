@@ -1,0 +1,282 @@
+[
+  {
+    "name": "eyebrow",
+    "label": "Eyebrow text",
+    "type": "text",
+    "required": false,
+    "locked": false,
+    "default": "Meteomatics Weather API \u00b7 Interactive sandbox"
+  },
+  {
+    "name": "heading",
+    "label": "Heading",
+    "type": "text",
+    "required": false,
+    "locked": false,
+    "default": "Explore the 1 km Precision Weather Playground"
+  },
+  {
+    "name": "subheading",
+    "label": "Subheading",
+    "type": "text",
+    "required": false,
+    "locked": false,
+    "default": "Test real-world scenarios across your industry and see how Meteomatics 1 km native models compare to standard 10 km global forecasts."
+  },
+  {
+    "name": "default_icp",
+    "label": "Default vertical",
+    "type": "choice",
+    "required": false,
+    "locked": false,
+    "display": "select",
+    "multiple": false,
+    "choices": [
+      [
+        "energy",
+        "Energy & Renewables"
+      ],
+      [
+        "government",
+        "Government & Public Safety"
+      ],
+      [
+        "aviation",
+        "Aviation & Flight Ops"
+      ],
+      [
+        "insurance",
+        "Insurance & Risk"
+      ],
+      [
+        "retail",
+        "Retail & Pharmacy"
+      ]
+    ],
+    "default": "energy"
+  },
+  {
+    "name": "default_horizon",
+    "label": "Default forecast window",
+    "type": "choice",
+    "required": false,
+    "locked": false,
+    "display": "select",
+    "multiple": false,
+    "choices": [
+      [
+        "24",
+        "24 hours"
+      ],
+      [
+        "48",
+        "48 hours"
+      ]
+    ],
+    "default": "48"
+  },
+  {
+    "name": "theme",
+    "label": "Theme",
+    "type": "choice",
+    "required": false,
+    "locked": false,
+    "display": "select",
+    "multiple": false,
+    "choices": [
+      [
+        "dark",
+        "Dark"
+      ],
+      [
+        "light",
+        "Light"
+      ]
+    ],
+    "default": "light",
+    "help_text": "Light matches the Meteomatics website; dark suits dark page sections."
+  },
+  {
+    "name": "show_dev_tab",
+    "label": "Show MCP & Developer tab",
+    "type": "boolean",
+    "required": false,
+    "locked": false,
+    "display": "checkbox",
+    "default": true
+  },
+  {
+    "name": "cta_text",
+    "label": "Footer CTA text",
+    "type": "text",
+    "required": false,
+    "locked": false,
+    "default": "Let's talk!"
+  },
+  {
+    "name": "cta_url",
+    "label": "Footer CTA link",
+    "type": "url",
+    "required": false,
+    "locked": false,
+    "supported_types": [
+      "EXTERNAL",
+      "CONTENT"
+    ],
+    "default": {
+      "content_id": null,
+      "href": "https://2d86ux.share-eu1.hsforms.com/2fN8-z7mbSYyBo7uM3uAQlg",
+      "type": "EXTERNAL"
+    }
+  },
+  {
+    "name": "header_cta_text",
+    "label": "Header CTA text",
+    "type": "text",
+    "required": false,
+    "locked": false,
+    "default": "Talk to a Meteomatics expert \u2192"
+  },
+  {
+    "name": "header_cta_url",
+    "label": "Header CTA link (e.g. HubSpot form share URL)",
+    "type": "url",
+    "required": false,
+    "locked": false,
+    "supported_types": [
+      "EXTERNAL",
+      "CONTENT"
+    ],
+    "default": {
+      "content_id": null,
+      "href": "https://2d86ux.share-eu1.hsforms.com/2fN8-z7mbSYyBo7uM3uAQlg",
+      "type": "EXTERNAL"
+    }
+  },
+  {
+    "name": "disclaimer",
+    "label": "Disclaimer",
+    "type": "text",
+    "required": false,
+    "locked": false,
+    "default": "Charts show a frozen snapshot of real Meteomatics data. Custom locations use synthetic illustration data. Not a forecast; this page makes no API calls."
+  },
+  {
+    "name": "show_ensemble_toggle",
+    "label": "Show ensemble forecast toggle",
+    "type": "boolean",
+    "required": false,
+    "locked": false,
+    "display": "checkbox",
+    "default": true
+  },
+  {
+    "name": "track_engagement",
+    "label": "Enable engagement tracking",
+    "type": "boolean",
+    "required": false,
+    "locked": false,
+    "display": "checkbox",
+    "default": true,
+    "help_text": "Pushes sandbox interactions to window.dataLayer and fires a \"mm:track\" DOM event."
+  },
+  {
+    "name": "hubspot_event_name",
+    "label": "HubSpot custom behavioral event name",
+    "type": "text",
+    "required": false,
+    "locked": false,
+    "help_text": "Optional. Internal name of a HubSpot custom behavioral event (e.g. pe12345678_icp_sandbox). Leave blank to skip HubSpot events.",
+    "default": ""
+  },
+  {
+    "name": "score_warm",
+    "label": "Engagement score: warm at",
+    "type": "number",
+    "required": false,
+    "locked": false,
+    "default": 25,
+    "help_text": "Internal. Score is points x multiplier (1x browsing, 2x deliberate exploration and resources, 3x typed numbers, 5x call request). Never shown on the page."
+  },
+  {
+    "name": "score_hot",
+    "label": "Engagement score: hot at",
+    "type": "number",
+    "required": false,
+    "locked": false,
+    "default": 60,
+    "help_text": "Internal. Visitors at or above this score are tagged hot. Calibrate against closed-won deals."
+  },
+  {
+    "name": "seg_enterprise_at",
+    "label": "Size read: enterprise at",
+    "type": "number",
+    "required": false,
+    "locked": false,
+    "default": 50,
+    "help_text": "Internal. Asset index (typed counts x weights) at which a visitor reads as enterprise. A hint; HubSpot company data should override it."
+  },
+  {
+    "name": "seg_strategic_at",
+    "label": "Size read: strategic at",
+    "type": "number",
+    "required": false,
+    "locked": false,
+    "default": 250,
+    "help_text": "Internal. Asset index at which a visitor reads as strategic."
+  },
+  {
+    "name": "onepager_url",
+    "label": "One-pager link",
+    "type": "url",
+    "required": false,
+    "locked": false,
+    "supported_types": [
+      "EXTERNAL",
+      "CONTENT",
+      "FILE"
+    ],
+    "default": {
+      "content_id": null,
+      "href": "",
+      "type": "EXTERNAL"
+    },
+    "help_text": "Optional. Scored as a 2x action when clicked."
+  },
+  {
+    "name": "onepager_text",
+    "label": "One-pager button text",
+    "type": "text",
+    "required": false,
+    "locked": false,
+    "default": "Download the one-pager",
+    "help_text": "Button label."
+  },
+  {
+    "name": "product_url",
+    "label": "Product page link",
+    "type": "url",
+    "required": false,
+    "locked": false,
+    "supported_types": [
+      "EXTERNAL",
+      "CONTENT",
+      "FILE"
+    ],
+    "default": {
+      "content_id": null,
+      "href": "",
+      "type": "EXTERNAL"
+    },
+    "help_text": "Optional. Scored as a 2x action when clicked."
+  },
+  {
+    "name": "product_text",
+    "label": "Product page button text",
+    "type": "text",
+    "required": false,
+    "locked": false,
+    "default": "See the products",
+    "help_text": "Button label."
+  }
+]

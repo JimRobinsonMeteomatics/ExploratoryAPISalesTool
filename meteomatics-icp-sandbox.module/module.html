@@ -1,0 +1,257 @@
+<section class="meteomatics-icp-sandbox"
+  data-icp="{{ module.default_icp }}"
+  data-theme="{{ module.theme }}"
+  data-mm-horizon="{{ module.default_horizon }}"
+  data-mm-devtab="{% if module.show_dev_tab %}true{% else %}false{% endif %}"
+  data-mm-track="{% if module.track_engagement %}true{% else %}false{% endif %}"
+  data-mm-hsevent="{{ module.hubspot_event_name }}"
+  data-mm-warm="{{ module.score_warm }}"
+  data-mm-hot="{{ module.score_hot }}"
+  data-mm-seg-ent="{{ module.seg_enterprise_at }}"
+  data-mm-seg-strat="{{ module.seg_strategic_at }}"
+  aria-label="Meteomatics weather sandbox">
+
+  <header class="mm-header">
+    <div>
+      {% if module.eyebrow %}<p class="mm-eyebrow">{{ module.eyebrow }}</p>{% endif %}
+      <h2 class="mm-title">{{ module.heading }}</h2>
+      <p class="mm-subtitle">{{ module.subheading }}</p>
+    </div>
+    <div class="mm-header-side">
+      <span class="mm-badge" data-mm="badge" role="status" aria-live="polite">Loading…</span>
+      {% if module.header_cta_text %}<a class="mm-btn mm-btn-primary" data-mm="cta-dyn" data-mm-loc="header" data-mm-url="{{ module.header_cta_url.href }}" data-mm-text="{{ module.header_cta_text }}" href="{{ module.header_cta_url.href }}">{{ module.header_cta_text }}</a>{% endif %}
+    </div>
+  </header>
+
+  <!-- ICP selector -->
+  <p class="mm-step"><b>1</b>Choose your industry</p>
+  <div class="mm-icp-bar" role="tablist" aria-label="Industry vertical" data-mm="icp-bar">
+    <button type="button" class="mm-icp" role="tab" data-icp-btn="energy"><span class="mm-icp-dot"></span><span class="mm-icp-name">Energy &amp; Renewables</span><span class="mm-icp-sub">Wind · Solar · Imbalance</span></button>
+    <button type="button" class="mm-icp" role="tab" data-icp-btn="government"><span class="mm-icp-dot"></span><span class="mm-icp-name">Government &amp; Public Safety</span><span class="mm-icp-sub">Floods · Gusts · Activation</span></button>
+    <button type="button" class="mm-icp" role="tab" data-icp-btn="aviation"><span class="mm-icp-dot"></span><span class="mm-icp-name">Aviation &amp; Flight Ops</span><span class="mm-icp-sub">Convection · Shear · Icing</span></button>
+    <button type="button" class="mm-icp" role="tab" data-icp-btn="insurance"><span class="mm-icp-dot"></span><span class="mm-icp-name">Insurance &amp; Risk</span><span class="mm-icp-sub">Gusts · Hail · Exposure</span></button>
+    <button type="button" class="mm-icp" role="tab" data-icp-btn="retail"><span class="mm-icp-dot"></span><span class="mm-icp-name">Retail &amp; Pharmacy</span><span class="mm-icp-sub">Heat · Air quality · Patient alerts</span></button>
+  </div>
+
+  <!-- Controls -->
+  <p class="mm-step"><b>2</b>Pick a location and compare models</p>
+  <div class="mm-controls">
+    <div class="mm-control-group">
+      <span class="mm-label">Location</span>
+      <div class="mm-presets" data-mm="presets" role="group" aria-label="Preset locations"></div>
+    </div>
+    <div class="mm-control-group mm-control-switches">
+      <label class="mm-switch">
+        <input type="checkbox" data-mm="overlay" checked>
+        <span class="mm-switch-track"></span>
+        <span class="mm-switch-text">Compare <b>10&nbsp;km global</b> vs <b data-mm="hires-label">1&nbsp;km downscaled</b></span>
+      </label>
+      {% if module.show_ensemble_toggle %}
+      <label class="mm-switch" data-mm="ensemble-wrap">
+        <input type="checkbox" data-mm="ensemble">
+        <span class="mm-switch-track"></span>
+        <span class="mm-switch-text">Show <b>ensemble</b> forecast (<span data-mm="ensemble-status">off</span>)</span>
+      </label>
+      {% endif %}
+      <label class="mm-select-wrap">
+        <span class="mm-label">Window</span>
+        <select class="mm-select" data-mm="horizon" aria-label="Forecast window">
+          <option value="24">24 h</option>
+          <option value="48">48 h</option>
+        </select>
+      </label>
+      <label class="mm-select-wrap" data-mm="hazard-wrap" hidden>
+        <span class="mm-label">Hazard layer</span>
+        <select class="mm-select" data-mm="hazard" aria-label="Hazard layer">
+          <option value="composite">Composite</option>
+          <option value="convective">Convective</option>
+          <option value="icing">Icing</option>
+          <option value="shear">Wind shear</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <!-- Verified-against-observations panel (shown for locations that have a verification study) -->
+  <section class="mm-card mm-verify" data-mm="verify" hidden aria-labelledby="mm-verify-title">
+    <div class="mm-verify-head">
+      <div>
+        <span class="mm-label">Verified against observations</span>
+        <h3 class="mm-verify-title" data-mm="verify-title"></h3>
+        <p class="mm-caption" data-mm="verify-sub"></p>
+      </div>
+      <div class="mm-verify-hero" data-mm="verify-hero"></div>
+    </div>
+    <div class="mm-seg" data-mm="verify-tabs" role="group" aria-label="Verified variable"></div>
+    <div class="mm-table-wrap"><table class="mm-table mm-verify-table" data-mm="verify-table"></table></div>
+    <p class="mm-caption" data-mm="verify-note"></p>
+  </section>
+
+  <!-- View tabs -->
+  <div class="mm-tabs" role="tablist" aria-label="View">
+    <button type="button" class="mm-tab" role="tab" data-mm-tab="viz" aria-selected="true">Operational Visualizer</button>
+    <button type="button" class="mm-tab" role="tab" data-mm-tab="lab" aria-selected="false">Model Lab</button>
+    <button type="button" class="mm-tab" role="tab" data-mm-tab="traj" aria-selected="false">Trajectory Lab</button>
+    <button type="button" class="mm-tab" role="tab" data-mm-tab="dev" aria-selected="false">MCP &amp; Developer Payload</button>
+  </div>
+
+  <!-- Tab 1 -->
+  <div class="mm-panel" data-mm-panel="viz" role="tabpanel">
+    <div class="mm-toolbar"><button type="button" class="mm-btn mm-btn-play" data-mm="challenge-btn"></button></div>
+    <div class="mm-callout" data-mm="callout" role="note"></div>
+    <div class="mm-viz-grid">
+      <div class="mm-card mm-chart-card">
+        <div class="mm-chart-wrap" data-msg="Loading charts…"><canvas data-mm="chart" aria-label="Forecast timeline chart" role="img"></canvas></div>
+        <div class="mm-hazard-legend" data-mm="hazard-legend" hidden>
+          <span>Hazard intensity</span><i class="mm-gradient"></i><span>low → severe</span>
+        </div>
+      </div>
+      <aside class="mm-side">
+        <div class="mm-card">
+          <h3 class="mm-card-title" data-mm="score-title">Scorecard</h3>
+          <div data-mm="score"></div>
+          <div class="mm-score-legend"><span><i class="mm-key mm-key-hi"></i><b data-mm="hires-label-2">1 km</b></span><span><i class="mm-key mm-key-lo"></i>10 km global</span></div>
+        </div>
+        <div class="mm-card">
+          <h3 class="mm-card-title" data-mm="spatial-title">Spatial precision</h3>
+          <div class="mm-spatial">
+            <figure><canvas data-mm="spatial-lo" aria-hidden="true"></canvas><figcaption>10 km model<br><small>one grid cell</small></figcaption></figure>
+            <figure><canvas data-mm="spatial-hi" aria-hidden="true"></canvas><figcaption><b data-mm="hires-label-3">1 km</b> downscaled<br><small>144 cells</small></figcaption></figure>
+          </div>
+          <p class="mm-caption" data-mm="spatial-caption"></p>
+        </div>
+      </aside>
+    </div>
+    <div class="mm-below">
+      <div class="mm-card mm-alert-wrap">
+        <h3 class="mm-card-title">What your system would send</h3>
+        <div class="mm-alert" data-mm="alert-card" aria-live="polite"></div>
+      </div>
+      <details class="mm-learn" data-mm="learn" open><summary>Learn</summary><div data-mm="learn-body"></div></details>
+    </div>
+  </div>
+
+  <!-- Model Lab -->
+  <div class="mm-panel" data-mm-panel="lab" role="tabpanel" hidden>
+    <p class="mm-empty" data-mm="lab-empty" hidden></p>
+    <div data-mm="lab-body">
+      <div class="mm-lab-bar">
+        <div class="mm-seg" role="group" aria-label="Data window">
+          <button type="button" class="mm-chip" data-mm-labmode="event" aria-pressed="true">Replay real event</button>
+          <button type="button" class="mm-chip" data-mm-labmode="today" aria-pressed="false">Live forecast + ensemble</button>
+        </div>
+        <div class="mm-chips" data-mm="lab-chips" role="group" aria-label="Models to compare"></div>
+      </div>
+      <div class="mm-callout" data-mm="lab-insight" role="note"></div>
+      <div class="mm-viz-grid mm-lab-grid">
+        <div class="mm-card"><div class="mm-chart-wrap" data-msg="Loading charts…"><canvas data-mm="lab-chart" aria-label="Model comparison chart" role="img"></canvas></div></div>
+        <div class="mm-card"><h3 class="mm-card-title">Model scoreboard</h3><div class="mm-table-wrap"><table class="mm-table" data-mm="lab-table"></table></div></div>
+      </div>
+      <p class="mm-caption" data-mm="lab-note"></p>
+      <div class="mm-model-cards" data-mm="lab-cards"></div>
+      <div class="mm-card mm-snippet-card">
+        <div class="mm-card-head"><h3 class="mm-card-title">Get every model with one tool</h3><button type="button" class="mm-btn mm-btn-ghost" data-mm-copy="query">Copy</button></div>
+        <pre class="mm-code"><code data-mm="lab-query"></code></pre>
+      </div>
+      <p class="mm-cta-row"><a class="mm-btn mm-btn-primary" data-mm="cta-dyn" data-mm-loc="lab" href="#">Ask for a trial</a></p>
+    </div>
+  </div>
+
+  <!-- Trajectory Lab -->
+  <div class="mm-panel" data-mm-panel="traj" role="tabpanel" hidden>
+    <div class="mm-lab-bar">
+      <div class="mm-chips" data-mm="traj-chips" role="group" aria-label="Route scenario"></div>
+      <label class="mm-traj-dep"><span class="mm-label">Departure shift <b data-mm="traj-dep-val">+0 h</b></span>
+        <input type="range" min="-6" max="12" step="1" value="0" data-mm="traj-dep" aria-label="Departure shift in hours"></label>
+    </div>
+    <div class="mm-callout" data-mm="traj-callout" role="note"></div>
+    <div class="mm-viz-grid mm-lab-grid">
+      <div class="mm-card"><div class="mm-chart-wrap" data-msg="Loading charts…"><canvas data-mm="traj-chart" aria-label="Hazard along the route, 1 km versus 10 km" role="img"></canvas></div></div>
+      <div class="mm-card"><h3 class="mm-card-title">Route scorecard</h3><div data-mm="traj-score"></div></div>
+    </div>
+    <div class="mm-card mm-traj-map-card"><h3 class="mm-card-title">Route hazard map</h3><div data-mm="traj-map" class="mm-traj-map"></div>
+      <p class="mm-caption" data-mm="traj-note"></p></div>
+    <div class="mm-card mm-traj-check" data-mm="traj-check" hidden></div>
+    <div class="mm-card mm-snippet-card">
+      <div class="mm-card-head"><h3 class="mm-card-title">One call, every waypoint · <code>get_weather_for_trajectory</code></h3><button type="button" class="mm-btn mm-btn-ghost" data-mm-copy="traj">Copy</button></div>
+      <pre class="mm-code"><code data-mm="traj-code"></code></pre>
+    </div>
+    <p class="mm-cta-row"><a class="mm-btn mm-btn-primary" data-mm="cta-dyn" data-mm-loc="trajectory" href="#">Ask for a trial</a></p>
+  </div>
+
+  <!-- Tab 2 -->
+  <div class="mm-panel" data-mm-panel="dev" role="tabpanel" hidden>
+    <div class="mm-dev-grid">
+      <div class="mm-card">
+        <div class="mm-card-head"><h3 class="mm-card-title">MCP request · <code>tools/call</code></h3><button type="button" class="mm-btn mm-btn-ghost" data-mm-copy="req">Copy</button></div>
+        <pre class="mm-code"><code data-mm="req-code"></code></pre>
+      </div>
+      <div class="mm-card">
+        <div class="mm-card-head"><h3 class="mm-card-title">Tool result · <code>get_weather_for_location</code></h3><button type="button" class="mm-btn mm-btn-ghost" data-mm-copy="res">Copy full JSON</button></div>
+        <pre class="mm-code"><code data-mm="res-code"></code></pre>
+        <p class="mm-caption" data-mm="res-caption"></p>
+      </div>
+    </div>
+    <div class="mm-card mm-snippet-card">
+      <div class="mm-card-head">
+        <h3 class="mm-card-title">Reproduce this query</h3>
+        <div class="mm-snippet-tabs" role="tablist" aria-label="Snippet language">
+          <button type="button" class="mm-chip" role="tab" data-mm-snip="mcp">MCP · Python</button>
+          <button type="button" class="mm-chip" role="tab" data-mm-snip="rest">REST · Python</button>
+          <button type="button" class="mm-chip" role="tab" data-mm-snip="curl">cURL</button>
+        </div>
+        <button type="button" class="mm-btn mm-btn-ghost" data-mm-copy="snippet">Copy</button>
+      </div>
+      <pre class="mm-code"><code data-mm="snippet-code"></code></pre>
+    </div>
+    <div class="mm-card mm-steps">
+      <h3 class="mm-card-title">From sandbox to production</h3>
+      <ol>
+        <li><b>Explore</b> here: pick a vertical, replay events, compare models.</li>
+        <li><b>Build</b>: copy the query above into your notebook or agent. The same call works for every location and model.</li>
+        <li><b>Run it on your own sites</b>: your store list, assets or routes, with your own credentials and thresholds.</li>
+      </ol>
+      <a class="mm-btn mm-btn-primary" data-mm="cta-dyn" data-mm-loc="dev" href="#">Ask for a trial</a>
+    </div>
+  </div>
+
+  <!-- Footprint: what the visitor runs -->
+  <div class="mm-fp-section">
+    <div class="mm-card mm-fp">
+      <h3 class="mm-card-title">Scope your pilot</h3>
+      <p class="mm-caption">Tell us what you run. We will show what a 1 km pilot would cover.</p>
+      <div class="mm-roi-form mm-fp-form" data-mm="fp-form"></div>
+      <p class="mm-caption mm-fp-out" data-mm="fp-out" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <!-- Value / ROI calculator -->
+  <div class="mm-roi-section" data-mm="roi-section">
+    <div class="mm-card mm-roi">
+      <div class="mm-card-head">
+        <h3 class="mm-card-title mm-roi-title" data-mm="roi-title">The cost of getting weather wrong</h3>
+        <label class="mm-select-wrap"><span class="mm-label">Currency</span>
+          <select class="mm-select" data-mm="roi-cur" aria-label="Currency symbol"><option value="USD">USD $</option><option value="EUR">EUR €</option><option value="CHF">CHF</option><option value="GBP">GBP £</option></select>
+        </label>
+      </div>
+      <p class="mm-caption" data-mm="roi-intro"></p>
+      <div class="mm-roi-grid">
+        <div class="mm-roi-form" data-mm="roi-form"></div>
+        <div class="mm-roi-out" data-mm="roi-out" aria-live="polite"></div>
+      </div>
+      <p class="mm-cta-row mm-cta-wide"><a class="mm-btn mm-btn-primary" data-mm="cta-dyn" data-mm-loc="calculator" href="#">Reach out to an expert to run your numbers →</a></p>
+      <p class="mm-caption">Illustrative estimate from the numbers you enter and the editable assumptions shown. Not a quote or a guarantee. Nothing you type leaves your browser.</p>
+    </div>
+  </div>
+
+  <div class="mm-resources">
+    {% if module.onepager_url.href %}<a class="mm-btn mm-btn-ghost" data-mm-res="download" href="{{ module.onepager_url.href }}" target="_blank" rel="noopener">{{ module.onepager_text }}</a>{% endif %}
+    {% if module.product_url.href %}<a class="mm-btn mm-btn-ghost" data-mm-res="product" href="{{ module.product_url.href }}" target="_blank" rel="noopener">{{ module.product_text }}</a>{% endif %}
+  </div>
+
+  <footer class="mm-footer">
+    <p class="mm-disclaimer" data-mm="disclaimer">{{ module.disclaimer }}</p>
+    {% if module.cta_text %}<a class="mm-cta" href="{{ module.cta_url.href }}">{{ module.cta_text }} →</a>{% endif %}
+  </footer>
+  <noscript><p>This interactive weather sandbox requires JavaScript.</p></noscript>
+</section>
