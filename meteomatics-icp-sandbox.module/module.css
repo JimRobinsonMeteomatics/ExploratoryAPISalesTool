@@ -331,3 +331,6 @@
 .meteomatics-icp-sandbox .mm-traj-kpi:last-child { border-bottom: 0; }
 .meteomatics-icp-sandbox .mm-traj-kpi b { font-variant-numeric: tabular-nums; }
 .meteomatics-icp-sandbox .mm-traj-bad { color: #FF6C55; }
+
+.meteomatics-icp-sandbox .mm-traj-check { margin-top: 16px; }
+.meteomatics-icp-sandbox .mm-table td.mm-best { font-weight: 700; color: var(--mm-hi-text); }

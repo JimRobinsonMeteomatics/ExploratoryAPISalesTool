@@ -5,7 +5,7 @@
     "type": "text",
     "required": false,
     "locked": false,
-    "default": "Meteomatics Weather API · Interactive sandbox"
+    "default": "Meteomatics Weather API \u00b7 Interactive sandbox"
   },
   {
     "name": "heading",
@@ -135,7 +135,7 @@
     "type": "text",
     "required": false,
     "locked": false,
-    "default": "Talk to a Meteomatics expert →"
+    "default": "Talk to a Meteomatics expert \u2192"
   },
   {
     "name": "header_cta_url",
@@ -188,5 +188,50 @@
     "locked": false,
     "help_text": "Optional. Internal name of a HubSpot custom behavioral event (e.g. pe12345678_icp_sandbox). Leave blank to skip HubSpot events.",
     "default": ""
+  },
+  {
+    "name": "score_warm",
+    "label": "Engagement score: warm at",
+    "type": "number",
+    "required": false,
+    "locked": false,
+    "default": 15,
+    "help_text": "Internal. Visitors at or above this score are tagged warm. Never shown on the page."
+  },
+  {
+    "name": "score_hot",
+    "label": "Engagement score: hot at",
+    "type": "number",
+    "required": false,
+    "locked": false,
+    "default": 40,
+    "help_text": "Internal. Visitors at or above this score are tagged hot (route to an AE). Calibrate against closed-won deals."
+  },
+  {
+    "name": "route_energy",
+    "label": "AE route: Energy",
+    "type": "text",
+    "required": false,
+    "locked": false,
+    "default": "Energy AE",
+    "help_text": "Value written to the mm_ae_route hidden field when Energy is the visitor's main vertical."
+  },
+  {
+    "name": "route_gov_aviation",
+    "label": "AE route: Government and Aviation (US)",
+    "type": "text",
+    "required": false,
+    "locked": false,
+    "default": "US Government & Aviation AE",
+    "help_text": "Value for Government or Aviation."
+  },
+  {
+    "name": "route_cross",
+    "label": "AE route: cross-industry",
+    "type": "text",
+    "required": false,
+    "locked": false,
+    "default": "Cross-industry AE",
+    "help_text": "Value for Insurance, Retail and other verticals."
   }
 ]

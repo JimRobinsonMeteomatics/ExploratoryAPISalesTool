@@ -81,3 +81,30 @@ The **Trajectory Lab** tab compares 1 km and 10 km hazard along a moving vehicle
 Known gap: the hazard values come from a deterministic illustrative engine (`trajRun` in `module.js`), not a stored API response. To make it real, pull `get_weather_for_trajectory` for each route and replace the engine output. Routes live in the `TRAJ` array; add scenarios there. Verified against the API: `wind_speed_FL350:kn`, `t_FL350:C` and `icing_potential_FL350:idx` work on trajectories. `turbulence_cat_*` does not exist in `mm-us1k`, and `wind_shear_FL300_FL390:ms` is rejected because it spans two heights. A real ATL to ORD pull is saved in `data/trajectory_atl_ord.json`.
 
 The **Approach ORD (real data)** scenario is a stored `get_weather_for_trajectory` response (`data/trajectory_ord_approach.json`, embedded as `ORD_APP`): a 40 km, 3-degree final approach on 17 Dec 2026, 15:20Z. The 1 km model keeps the cloud base at 160 to 1,150 ft the whole way and breaks out about 6 km from the threshold; IFS puts it near 3,600 ft and breaks out about 20 km out. The other three scenarios are still illustrative.
+
+## Engagement score and AE routing (internal)
+
+The goal of the page is a closed contract, so every visit is scored. **The visitor never sees the score.**
+
+| Signal | Points | Cap |
+|---|---|---|
+| Industry or location chosen | 1 each | 3 / 4 |
+| Model Lab opened / live forecast + ensemble | 3 / 2 | once |
+| Trajectory Lab opened / scenarios tried | 4 / 3 each | once / 3 |
+| Developer tab opened | 5 | once |
+| Snippet viewed, challenge guess | 3 each | once per kind |
+| Verification table switched | 4 | 2 |
+| Payload copied | 6 | 2 |
+| Value calculator used | 10 | once |
+| Active time (per 30 s) | 1 | 10 |
+| CTA clicked | 20 | once |
+
+Tiers: **cold** below 15, **warm** 15 to 39, **hot** 40 and up (module fields `score_warm`, `score_hot`). The vertical with the most points is the visitor's primary vertical, mapped to an AE route: Energy to `route_energy`, Government and Aviation to `route_gov_aviation`, Insurance and Retail to `route_cross`. A hot Energy visitor is flagged `priority`.
+
+How it reaches HubSpot:
+
+1. Create hidden form fields (contact properties) named `mm_engagement_score`, `mm_engagement_tier`, `mm_primary_vertical`, `mm_ae_route` and `mm_signals` on the form behind the CTA links. The CTA URLs carry those exact query parameters, refreshed at click time, so HubSpot prefills them.
+2. Build a workflow on the form submission: hot tier, then assign the owner by `mm_ae_route` and notify them with `mm_signals` as context.
+3. Optional: set the behavioural event name field, and each scored action also fires a HubSpot custom behavioural event with the score. Every action also lands in `window.dataLayer` (`mm_*`) and as `mm:engagement` DOM events.
+
+Caveat: the weights and thresholds are a starting heuristic, not a fitted model. Once there are closed-won and closed-lost deals with these fields, check which signals separate them and retune. Visitors who read but never click the CTA are only visible through the behavioural event or `dataLayer`, not the form.

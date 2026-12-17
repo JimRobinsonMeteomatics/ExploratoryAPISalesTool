@@ -5,6 +5,11 @@
   data-mm-devtab="{% if module.show_dev_tab %}true{% else %}false{% endif %}"
   data-mm-track="{% if module.track_engagement %}true{% else %}false{% endif %}"
   data-mm-hsevent="{{ module.hubspot_event_name }}"
+  data-mm-warm="{{ module.score_warm }}"
+  data-mm-hot="{{ module.score_hot }}"
+  data-mm-route-energy="{{ module.route_energy }}"
+  data-mm-route-govav="{{ module.route_gov_aviation }}"
+  data-mm-route-cross="{{ module.route_cross }}"
   aria-label="Meteomatics weather sandbox">
 
   <header class="mm-header">
@@ -167,6 +172,7 @@
     </div>
     <div class="mm-card mm-traj-map-card"><h3 class="mm-card-title">Route hazard map</h3><div data-mm="traj-map" class="mm-traj-map"></div>
       <p class="mm-caption" data-mm="traj-note"></p></div>
+    <div class="mm-card mm-traj-check" data-mm="traj-check" hidden></div>
     <div class="mm-card mm-snippet-card">
       <div class="mm-card-head"><h3 class="mm-card-title">One call, every waypoint · <code>get_weather_for_trajectory</code></h3><button type="button" class="mm-btn mm-btn-ghost" data-mm-copy="traj">Copy</button></div>
       <pre class="mm-code"><code data-mm="traj-code"></code></pre>

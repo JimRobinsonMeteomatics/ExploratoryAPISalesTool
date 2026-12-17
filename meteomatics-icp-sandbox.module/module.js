@@ -849,7 +849,9 @@
 
   function Sandbox(root) {
     var cfg = {
-      devTab: root.getAttribute('data-mm-devtab') !== 'false', track: root.getAttribute('data-mm-track') !== 'false', hsEvent: (root.getAttribute('data-mm-hsevent') || '').trim()
+      devTab: root.getAttribute('data-mm-devtab') !== 'false', track: root.getAttribute('data-mm-track') !== 'false', hsEvent: (root.getAttribute('data-mm-hsevent') || '').trim(),
+      warm: parseInt(root.getAttribute('data-mm-warm'), 10) || 15, hot: parseInt(root.getAttribute('data-mm-hot'), 10) || 40,
+      routes: { energy: root.getAttribute('data-mm-route-energy') || 'Energy AE', government: root.getAttribute('data-mm-route-govav') || 'US Government & Aviation AE', aviation: root.getAttribute('data-mm-route-govav') || 'US Government & Aviation AE', insurance: root.getAttribute('data-mm-route-cross') || 'Cross-industry AE', retail: root.getAttribute('data-mm-route-cross') || 'Cross-industry AE' }
     };
     var startIcp = root.getAttribute('data-icp'); if (!ICPS[startIcp]) startIcp = 'energy';
     var startHours = root.getAttribute('data-mm-horizon') === '24' ? 24 : 48;
@@ -869,10 +871,52 @@
     function go(phase) { if (TRANSITIONS[state.phase].indexOf(phase) === -1) return false; state.phase = phase; return true; }
     /* ---- engagement tracking: DOM event + dataLayer + optional HubSpot custom behavioral event ---- */
     var TRACKED = { ICP: 'icp_selected', PRESET: 'location_selected', CUSTOM: 'custom_location', TAB: 'tab_viewed', LABMODE: 'lab_mode', GUESS: 'challenge_guess', SNIPPET: 'snippet_viewed', CHALLENGE: 'challenge_toggle', HORIZON: 'window_changed', ENSEMBLE: 'ensemble_toggle' };
+    /* ---- internal engagement score (never shown to the visitor) ---- *
+     * Sales-facing: every scored action updates a 0-100 score, a tier (cold/warm/hot), the vertical the visitor
+     * spent most effort on, and the AE route for that vertical. All of it travels with the events and the CTA link so
+     * a HubSpot form can capture it in hidden fields. Weights are a starting heuristic: calibrate against closed-won. */
+    var eng = { score: 0, seen: {}, byV: {}, last: Date.now() };
+    function engRule(name, props) {
+      switch (name) {
+        case 'icp_selected': return [1, 'icp', 3];
+        case 'location_selected': return [1, 'loc', 4];
+        case 'tab_viewed': return props.view === 'lab' ? [3, 'tab:lab', 1] : props.view === 'traj' ? [4, 'tab:traj', 1] : props.view === 'dev' ? [5, 'tab:dev', 1] : null;
+        case 'lab_mode': return props.mode === 'today' ? [2, 'lab_live', 1] : null;
+        case 'ensemble_toggle': return [2, 'ensemble', 1];
+        case 'challenge_toggle': return [1, 'challenge', 1];
+        case 'challenge_guess': return [3, 'guess', 1];
+        case 'snippet_viewed': return [3, 'snip:' + props.snippet, 1];
+        case 'trajectory_scenario': return [3, 'traj', 3];
+        case 'verify_view': return [4, 'verify', 2];
+        case 'copy': return [6, 'copy', 2];
+        case 'roi_used': return [10, 'roi', 1];
+        case 'cta_click': return [20, 'cta', 1];
+        case 'dwell': return [1, 'dwell', 10];
+      }
+      return null;
+    }
+    function engTier() { return eng.score >= cfg.hot ? 'hot' : eng.score >= cfg.warm ? 'warm' : 'cold'; }
+    function engVertical() { var best = state.icp, bv = -1; Object.keys(eng.byV).forEach(function (k) { if (eng.byV[k] > bv) { bv = eng.byV[k]; best = k; } }); return best; }
+    function engagement() {
+      var v = engVertical(), sig = Object.keys(eng.seen).filter(function (k) { return k !== 'icp' && k !== 'loc' && k !== 'dwell'; }).map(function (k) { return k === 'traj' ? 'traj_scenarios' : k.replace(/^(tab|snip):/, ''); }).join(',');
+      return { score: Math.min(100, eng.score), tier: engTier(), vertical: v, route: cfg.routes[v] || cfg.routes.energy, priority: engTier() === 'hot' && v === 'energy', signals: sig.slice(0, 120) };
+    }
+    function engAward(name, props) {
+      var r = engRule(name, props || {}); if (!r) return false;
+      var n = eng.seen[r[1]] || 0; if (n >= r[2]) return false;
+      eng.seen[r[1]] = n + 1; eng.score = Math.min(100, eng.score + r[0]); eng.byV[state.icp] = (eng.byV[state.icp] || 0) + r[0];
+      return true;
+    }
+    ['click', 'input', 'keydown', 'change'].forEach(function (ev) { root.addEventListener(ev, function () { eng.last = Date.now(); }, true); });
+    var dwellTimer = setInterval(function () { if (document.hidden || !root.isConnected) return; if (Date.now() - eng.last < 30000) engAward('dwell'); }, 30000);
+
     function track(name, extra) {
       if (!cfg.track) return;
       var props = Object.assign({ icp: state.icp, location: state.custom ? 'custom' : state.locId, tab: state.tab, hours: state.hours }, extra || {});
+      var scored = engAward(name, props), E = engagement();
+      props.engagement_score = E.score; props.engagement_tier = E.tier; props.primary_vertical = E.vertical; props.ae_route = E.route;
       try {
+        if (scored) root.dispatchEvent(new CustomEvent('mm:engagement', { bubbles: true, detail: E }));
         root.dispatchEvent(new CustomEvent('mm:track', { bubbles: true, detail: { event: name, props: props } }));
         (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: 'mm_' + name }, props));
         if (cfg.hsEvent && window._hsq) window._hsq.push(['trackCustomBehavioralEvent', { name: cfg.hsEvent, properties: Object.assign({ action: name }, props) }]);
@@ -920,6 +964,8 @@
       var badge = $('badge'), b = ['Loading…', ''];
       if (model && state.phase !== 'loading') b = model.source === 'snapshot' ? ['Real Meteomatics data · ' + (model.snap.event || 'snapshot'), 'live'] : [state.custom ? 'Synthetic data · custom location' : 'Illustrative data · no stored run', 'demo'];
       badge.textContent = b[0]; badge.setAttribute('data-state', b[1]);
+      var trajOn = state.icp === 'aviation' || state.icp === 'government' || state.icp === 'retail', tt = root.querySelector('[data-mm-tab="traj"]');
+      if (tt) tt.hidden = !trajOn; if (!trajOn && state.tab === 'traj') state.tab = 'viz';
       $$('[data-mm-tab]').forEach(function (t) { t.setAttribute('aria-selected', String(t.getAttribute('data-mm-tab') === state.tab)); });
       $$('[data-mm-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-mm-panel') !== state.tab; });
       $$('[data-mm-snip]').forEach(function (t) { var on = t.getAttribute('data-mm-snip') === state.snippet; t.setAttribute('aria-selected', String(on)); });
@@ -982,6 +1028,10 @@
           u.searchParams.set("utm_medium", "embed"),
           u.searchParams.set("utm_campaign", state.icp),
           u.searchParams.set("utm_content", (state.custom ? "custom" : state.locId) + "-" + (tab || state.tab)),
+          cfg.track && (function (E) {
+            u.searchParams.set("mm_engagement_score", String(E.score)); u.searchParams.set("mm_engagement_tier", E.tier);
+            u.searchParams.set("mm_primary_vertical", E.vertical); u.searchParams.set("mm_ae_route", E.route); u.searchParams.set("mm_signals", E.signals);
+          })(engagement()),
           u.toString()
         );
       } catch (e) {
@@ -1145,7 +1195,7 @@
       var bh = breakout(hi), bl = breakout(lo), minHi = Math.min.apply(null, hi), minLo = Math.min.apply(null, lo);
       var gap = dist[bl] - dist[bh], gapMin = Math.round((bh - bl) * (A.km / A.kmh * 60 / (N - 1)) * 10) / 10;
       $('traj-callout').innerHTML = '<span class="mm-callout-icon" aria-hidden="true">' + ico('route') + '</span><div>' +
-        '<p>Real forecast for an ORD approach, 15:20–15:29Z today. The 10 km model puts the cloud base near <b>' + f(lo[N - 1]) + ' ft</b> at the runway and says the aircraft is clear of cloud <b>' + f(dist[bl]) + ' km</b> out.</p>' +
+        '<p>Real forecast for an ORD approach, 15:20–15:29Z on 17 Dec 2026. The 10 km model puts the cloud base near <b>' + f(lo[N - 1]) + ' ft</b> at the runway and says the aircraft is clear of cloud <b>' + f(dist[bl]) + ' km</b> out.</p>' +
         '<p><b>Meteomatics 1 km</b> has the base at <b>' + f(minHi) + '–' + f(Math.max.apply(null, hi.slice(30))) + ' ft</b> on the last 15 km; the aircraft only breaks out <b>' + f(dist[bh]) + ' km</b> out. A ' + f(gap) + ' km (~' + f(gapMin, 1) + ' min) difference in when crews see the runway.</p></div>';
       $('traj-score').innerHTML =
         '<div class="mm-traj-kpi"><span>Route</span><b>Final approach to ORD</b></div>' +
@@ -1155,6 +1205,16 @@
         '<div class="mm-traj-kpi"><span>Breakout distance · 10 km</span><b>' + f(dist[bl], 1) + ' km</b></div>' +
         '<div class="mm-traj-kpi"><span>Difference</span><b class="mm-traj-bad">' + f(gap, 1) + ' km</b></div>' +
         '<div class="mm-traj-kpi"><span>Data</span><b>Real · mm-us1k vs IFS</b></div>';
+      var ck = $('traj-check'), O = ORD_OBS, rows = '', eh = 0, el = 0, lh = 0, ll = 0, k;
+      for (k = 0; k < O.hours.length; k++) {
+        var h1 = O.hi[k] * M2FT, h2 = O.lo[k] * M2FT, e1 = Math.abs(h1 - O.ft[k]), e2 = Math.abs(h2 - O.ft[k]); eh += e1; el += e2; if (k >= O.hours.length - 3) { lh += e1; ll += e2; }
+        rows += '<tr><td>' + O.hours[k] + '</td><td>' + f(O.ft[k]) + '</td><td class="' + (e1 < e2 ? 'mm-best' : '') + '">' + f(h1) + '</td><td class="' + (e2 < e1 ? 'mm-best' : '') + '">' + f(h2) + '</td></tr>';
+      }
+      var nO = O.hours.length;
+      ck.innerHTML = '<h3 class="mm-card-title">Reality check · KORD METAR ceilings, 17 Dec 08–14Z</h3><div class="mm-table-wrap"><table class="mm-table"><thead><tr><th>Hour</th><th>Observed ceiling (ft)</th><th>1 km (ft)</th><th>10 km IFS (ft)</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '<p class="mm-caption">Mean absolute error, whole window: <b>1 km ' + f(eh / nO) + ' ft</b> · <b>IFS ' + f(el / nO) + ' ft</b>. Last three hours, as the ceiling lowered: <b>1 km ' + f(lh / 3) + ' ft</b> · <b>IFS ' + f(ll / 3) + ' ft</b>. ' +
+        (eh < el ? '' : 'The 1 km model put the ceiling too low in the early hours, so IFS scores better over the full window. ') + 'One airport, one morning: a prompt to test your own stations, not a verdict.</p>';
+      ck.hidden = false;
       var pts = [0, 24, 47].map(function (j) {
         return { time: new Date(Date.parse(A.start) + j / (N - 1) * (A.km / A.kmh * 3600000)).toISOString().replace(/\.\d+Z/, 'Z'), lat: 41.9742, lon: +f(-87.9073 + dist[j] / 82.6, 4), altitude: alt[j] };
       });
@@ -1174,10 +1234,10 @@
       tj.chart = new window.Chart($('traj-chart').getContext('2d'), { type: 'line', data: data, options: o });
     }
     function renderTraj() {
-      if (!tj.id) tj.id = ({ aviation: 'ord-app', energy: 'ord-app', government: 'hou-sat', insurance: 'dfw-okc', retail: 'dfw-okc' })[state.icp] || 'atl-ord';
+      if (!tj.id) tj.id = ({ aviation: 'ord-app', government: 'hou-sat', retail: 'dfw-okc' })[state.icp] || 'atl-ord';
       var sc = TRAJ.filter(function (x) { return x.id === tj.id; })[0], C = themeColors(root);
       if (sc.mode === 'approach') return renderApproach(sc, C);
-      var depWrap = $('traj-dep').closest('label'); if (depWrap) depWrap.hidden = false; $('traj-map').closest('.mm-card').hidden = false;
+      var depWrap = $('traj-dep').closest('label'); if (depWrap) depWrap.hidden = false; $('traj-map').closest('.mm-card').hidden = false; $('traj-check').hidden = true;
       var R = trajRun(sc, tj.dep), best = trajBest(sc);
       var chips = $('traj-chips'); chips.innerHTML = '';
       TRAJ.forEach(function (x) {
@@ -1200,6 +1260,7 @@
         '<div class="mm-traj-kpi"><span>Peak hazard · 10 km</span><b>' + f(R.peakLo) + '</b></div>' +
         '<div class="mm-traj-kpi"><span>Waypoints over threshold</span><b>' + R.over + ' / ' + TRAJ_N + '</b></div>' +
         '<div class="mm-traj-kpi"><span>Missed by 10 km</span><b class="' + (R.missed ? 'mm-traj-bad' : '') + '">' + R.missed + '</b></div>' +
+        '<div class="mm-traj-kpi"><span>Data</span><b>Illustrative simulation</b></div>' +
         '<div class="mm-traj-kpi"><span>Suggested action</span><b>' + esc(R.over ? sc.action : 'Proceed') + '</b></div>';
       // map
       var W = 640, H = 220, pad = 34, la0 = (sc.from[0] + sc.to[0]) / 2, kx = Math.cos(la0 * Math.PI / 180);
@@ -1829,7 +1890,10 @@
       }
     }
     root.addEventListener('click', function (e) {
-      var a = e.target.closest('a.mm-cta, a.mm-btn-primary'); if (a && root.contains(a)) track('cta_click', { text: (a.textContent || '').trim(), href: a.href });
+      var a = e.target.closest('a.mm-cta, a.mm-btn-primary'); if (a && root.contains(a)) {
+        track('cta_click', { text: (a.textContent || '').trim() });
+        if (a.getAttribute('data-mm') === 'cta-dyn') a.href = ctaUrl(a.getAttribute('data-mm-loc') || void 0, a.getAttribute('data-mm-url') || void 0); else if (a.classList.contains('mm-cta')) a.href = ctaUrl('footer');
+      }
     });
     var roiTracked = false;
     root.addEventListener('input', function (e) { if (!roiTracked && e.target.hasAttribute && (e.target.hasAttribute('data-roi-in') || e.target.hasAttribute('data-roi-invest'))) { roiTracked = true; track('roi_used'); } });
@@ -1861,7 +1925,7 @@
     });
 
     // Debug / test hook
-    root.__mm = { state: state, dispatch: dispatch, getModel: function () { return model; } };
+    root.__mm = { engagement: engagement, state: state, dispatch: dispatch, getModel: function () { return model; } };
   }
 
   /* ------------------------------------------------------------------ *
@@ -1884,7 +1948,8 @@
     { id: 'hou-sat', mode: 'ground', name: 'Evacuation Houston → San Antonio', from: [29.7604, -95.3698, 'Houston'], to: [29.4241, -98.4936, 'San Antonio'], kmh: 90, metric: 'Road-weather hazard index (flooding, gusts, visibility)',
       params: ['precip_1h:mm', 'wind_gusts_10m_1h:ms', 'visibility:m'], action: 'Stage convoys or move the contraflow window', noun: 'on the road' }
   ];
-var ORD_APP = { start: '2026-12-17T15:20:00Z', km: 40, kmh: 260, ceilHi: [77.6, 77.6, 77.6, 74.82, 70.776, 73.92, 76.883, 76.736, 70.837, 56.5, 49.7, 49.7, 52.1, 58.992, 62.029, 103.195, 171.011, 217.333, 230.504, 231.314, 230.487, 227.405, 215.494, 213.269, 205.912, 201.168, 198.228, 195.172, 206.438, 222.248, 235.243, 251.438, 261.935, 268.157, 269.433, 271.276, 269.308, 269.989, 285.766, 311.752, 325.1, 322.5, 319.738, 327.97, 327.166, 339.327, 341.578, 348.739], ceilLo: [169.133, 169.111, 169.097, 169.156, 169.252, 169.373, 169.444, 169.653, 207.186, 276.755, 345.587, 413.756, 481.092, 547.694, 613.808, 679.012, 743.445, 807.206, 847.162, 882.198, 916.448, 950.406, 975.913, 1010.047, 1040.22, 1074.568, 1105.583, 1131.815, 1138.58, 1140.802, 1140.862, 1143.873, 1145.723, 1149.045, 1150.744, 1152.339, 1148.728, 1144.43, 1140.716, 1138.469, 1139.234, 1132.954, 1124.069, 1125.706, 1119.299, 1112.749, 1107.255, 1101.853], visHi: [19958, 19467, 18808, 17941, 16905, 15872, 14977, 14138, 13135, 12092, 11450, 11272, 11379, 12053, 14473, 15768, 16551, 17534, 16927, 16246, 15975, 16092, 16463, 16831, 16781, 16183, 14759, 13045, 11494, 10237, 9368, 8771, 8309, 7941, 7591, 7211, 6796, 6398, 6102, 5952, 5969, 6178, 6643, 7401, 8445, 9905, 11856, 14069], visLo: [5308, 5345, 5383, 5419, 5456, 5491, 5526, 5560, 5663, 5825, 5987, 6149, 6310, 6472, 6632, 6793, 6954, 7114, 7197, 7264, 7330, 7396, 7456, 7522, 7584, 7650, 7713, 7765, 7744, 7720, 7693, 7669, 7642, 7616, 7589, 7561, 7529, 7495, 7460, 7428, 7397, 7359, 7319, 7288, 7249, 7209, 7170, 7122] };
+var ORD_OBS = { hours: ['08Z', '09Z', '10Z', '11Z', '12Z', '13Z', '14Z'], ft: [12000, 11000, 6000, 5500, 5000, 2800, 2400], hi: [322, 323, 323, 381, 329, 719, 409], lo: [3343, 3172, 995, 2885, 2733, 2382, 2479] }; // KORD METAR ceilings vs hourly model cloud base (m), 17 Dec 2026
+  var ORD_APP = { start: '2026-12-17T15:20:00Z', km: 40, kmh: 260, ceilHi: [77.6, 77.6, 77.6, 74.82, 70.776, 73.92, 76.883, 76.736, 70.837, 56.5, 49.7, 49.7, 52.1, 58.992, 62.029, 103.195, 171.011, 217.333, 230.504, 231.314, 230.487, 227.405, 215.494, 213.269, 205.912, 201.168, 198.228, 195.172, 206.438, 222.248, 235.243, 251.438, 261.935, 268.157, 269.433, 271.276, 269.308, 269.989, 285.766, 311.752, 325.1, 322.5, 319.738, 327.97, 327.166, 339.327, 341.578, 348.739], ceilLo: [169.133, 169.111, 169.097, 169.156, 169.252, 169.373, 169.444, 169.653, 207.186, 276.755, 345.587, 413.756, 481.092, 547.694, 613.808, 679.012, 743.445, 807.206, 847.162, 882.198, 916.448, 950.406, 975.913, 1010.047, 1040.22, 1074.568, 1105.583, 1131.815, 1138.58, 1140.802, 1140.862, 1143.873, 1145.723, 1149.045, 1150.744, 1152.339, 1148.728, 1144.43, 1140.716, 1138.469, 1139.234, 1132.954, 1124.069, 1125.706, 1119.299, 1112.749, 1107.255, 1101.853], visHi: [19958, 19467, 18808, 17941, 16905, 15872, 14977, 14138, 13135, 12092, 11450, 11272, 11379, 12053, 14473, 15768, 16551, 17534, 16927, 16246, 15975, 16092, 16463, 16831, 16781, 16183, 14759, 13045, 11494, 10237, 9368, 8771, 8309, 7941, 7591, 7211, 6796, 6398, 6102, 5952, 5969, 6178, 6643, 7401, 8445, 9905, 11856, 14069], visLo: [5308, 5345, 5383, 5419, 5456, 5491, 5526, 5560, 5663, 5825, 5987, 6149, 6310, 6472, 6632, 6793, 6954, 7114, 7197, 7264, 7330, 7396, 7456, 7522, 7584, 7650, 7713, 7765, 7744, 7720, 7693, 7669, 7642, 7616, 7589, 7561, 7529, 7495, 7460, 7428, 7397, 7359, 7319, 7288, 7249, 7209, 7170, 7122] };
   function trajKm(a, b) {
     var R = 6371, p = Math.PI / 180, dl = (b[1] - a[1]) * p, d = (b[0] - a[0]) * p;
     var h = Math.sin(d / 2) * Math.sin(d / 2) + Math.cos(a[0] * p) * Math.cos(b[0] * p) * Math.sin(dl / 2) * Math.sin(dl / 2);
