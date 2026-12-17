@@ -1130,9 +1130,55 @@
 
     /* ---- Trajectory Lab ---- */
     var tj = { id: null, dep: 0, chart: null };
+    function trajChips() {
+      var chips = $('traj-chips'); chips.innerHTML = '';
+      TRAJ.forEach(function (x) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'mm-chip'; b.textContent = x.name;
+        b.setAttribute('data-mm-traj', x.id); b.setAttribute('aria-pressed', String(x.id === tj.id)); chips.appendChild(b);
+      });
+    }
+    function renderApproach(sc, C) {
+      var A = ORD_APP, N = TRAJ_N, M2FT = 3.281, i, dist = [], alt = [], hi = A.ceilHi.map(function (v) { return v * M2FT; }), lo = A.ceilLo.map(function (v) { return v * M2FT; });
+      for (i = 0; i < N; i++) { var d = A.km * (1 - i / (N - 1)); dist.push(d); alt.push(Math.round(d * 172)); }
+      trajChips(); var depWrap = $('traj-dep').closest('label'); if (depWrap) depWrap.hidden = true; $('traj-map').closest('.mm-card').hidden = true;
+      function breakout(c) { for (var j = 0; j < N; j++) { if (alt[j] <= c[j]) return j; } return N - 1; }
+      var bh = breakout(hi), bl = breakout(lo), minHi = Math.min.apply(null, hi), minLo = Math.min.apply(null, lo);
+      var gap = dist[bl] - dist[bh], gapMin = Math.round((bh - bl) * (A.km / A.kmh * 60 / (N - 1)) * 10) / 10;
+      $('traj-callout').innerHTML = '<span class="mm-callout-icon" aria-hidden="true">' + ico('route') + '</span><div>' +
+        '<p>Real forecast for an ORD approach, 15:20–15:29Z today. The 10 km model puts the cloud base near <b>' + f(lo[N - 1]) + ' ft</b> at the runway and says the aircraft is clear of cloud <b>' + f(dist[bl]) + ' km</b> out.</p>' +
+        '<p><b>Meteomatics 1 km</b> has the base at <b>' + f(minHi) + '–' + f(Math.max.apply(null, hi.slice(30))) + ' ft</b> on the last 15 km; the aircraft only breaks out <b>' + f(dist[bh]) + ' km</b> out. A ' + f(gap) + ' km (~' + f(gapMin, 1) + ' min) difference in when crews see the runway.</p></div>';
+      $('traj-score').innerHTML =
+        '<div class="mm-traj-kpi"><span>Route</span><b>Final approach to ORD</b></div>' +
+        '<div class="mm-traj-kpi"><span>Lowest cloud base · 1 km</span><b>' + f(minHi) + ' ft</b></div>' +
+        '<div class="mm-traj-kpi"><span>Lowest cloud base · 10 km</span><b>' + f(minLo) + ' ft</b></div>' +
+        '<div class="mm-traj-kpi"><span>Breakout distance · 1 km</span><b>' + f(dist[bh], 1) + ' km</b></div>' +
+        '<div class="mm-traj-kpi"><span>Breakout distance · 10 km</span><b>' + f(dist[bl], 1) + ' km</b></div>' +
+        '<div class="mm-traj-kpi"><span>Difference</span><b class="mm-traj-bad">' + f(gap, 1) + ' km</b></div>' +
+        '<div class="mm-traj-kpi"><span>Data</span><b>Real · mm-us1k vs IFS</b></div>';
+      var pts = [0, 24, 47].map(function (j) {
+        return { time: new Date(Date.parse(A.start) + j / (N - 1) * (A.km / A.kmh * 3600000)).toISOString().replace(/\.\d+Z/, 'Z'), lat: 41.9742, lon: +f(-87.9073 + dist[j] / 82.6, 4), altitude: alt[j] };
+      });
+      copyBuf.traj = JSON.stringify({ name: 'get_weather_for_trajectory', arguments: { parameters: sc.params.join(','), model: 'mm-us1k', reference_topo: 'agl', points: pts } }, null, 2) +
+        '\n// 48 waypoints in the full request (4D, altitude in ft AGL). Same call with model "ecmwf-ifs" returns the 10 km comparison. Stored response: data/trajectory_ord_approach.json';
+      $('traj-code').innerHTML = highlight(copyBuf.traj, 'json');
+      $('traj-note').textContent = '';
+      if (charts !== 'ready' || !window.Chart) return;
+      var o = commonOptions(C, null, function (k) { return ['Aircraft ' + f(alt[k]) + ' ft AGL · ' + f(dist[k], 1) + ' km from threshold']; });
+      o.scales.y = axis(C, 'Height above ground (ft)', 'left', { min: 0 });
+      var data = { labels: dist.map(function (d) { return f(d) + ' km'; }), datasets: [
+        ds({ label: 'Cloud base · Meteomatics 1 km', data: hi, borderColor: C.accent, backgroundColor: C.accent, borderWidth: 3, dec: 0, unit: ' ft', order: 1 }),
+        ds({ label: 'Cloud base · 10 km global', data: lo, borderColor: C.lo, backgroundColor: C.lo, borderDash: [5, 4], borderWidth: 2, dec: 0, unit: ' ft', order: 2 }),
+        ds({ label: 'Aircraft on 3° glidepath', data: alt, borderColor: C.warn, borderWidth: 1.5, borderDash: [2, 4], dec: 0, unit: ' ft', order: 3 })] };
+      o.scales.x.reverse = false;
+      if (tj.chart) { tj.chart.destroy(); tj.chart = null; }
+      tj.chart = new window.Chart($('traj-chart').getContext('2d'), { type: 'line', data: data, options: o });
+    }
     function renderTraj() {
-      if (!tj.id) tj.id = ({ aviation: 'atl-ord', energy: 'atl-ord', government: 'hou-sat', insurance: 'dfw-okc', retail: 'dfw-okc' })[state.icp] || 'atl-ord';
-      var sc = TRAJ.filter(function (x) { return x.id === tj.id; })[0], C = themeColors(root), R = trajRun(sc, tj.dep), best = trajBest(sc);
+      if (!tj.id) tj.id = ({ aviation: 'ord-app', energy: 'ord-app', government: 'hou-sat', insurance: 'dfw-okc', retail: 'dfw-okc' })[state.icp] || 'atl-ord';
+      var sc = TRAJ.filter(function (x) { return x.id === tj.id; })[0], C = themeColors(root);
+      if (sc.mode === 'approach') return renderApproach(sc, C);
+      var depWrap = $('traj-dep').closest('label'); if (depWrap) depWrap.hidden = false; $('traj-map').closest('.mm-card').hidden = false;
+      var R = trajRun(sc, tj.dep), best = trajBest(sc);
       var chips = $('traj-chips'); chips.innerHTML = '';
       TRAJ.forEach(function (x) {
         var b = document.createElement('button'); b.type = 'button'; b.className = 'mm-chip'; b.textContent = x.name;
@@ -1827,6 +1873,8 @@
    * ------------------------------------------------------------------ */
   var TRAJ_N = 48, TRAJ_THR = 55;
   var TRAJ = [
+    { id: 'ord-app', mode: 'approach', name: 'Approach ORD (real data)', from: [41.9742, -87.423, '40 km out'], to: [41.9742, -87.9073, 'ORD threshold'], kmh: 260, metric: 'Cloud base along the final approach',
+      params: ['cloud_base_agl:m', 'visibility:m'], real: true },
     { id: 'atl-ord', mode: 'air', name: 'Flight ATL → ORD', from: [33.6407, -84.4277, 'ATL'], to: [41.9742, -87.9073, 'ORD'], kmh: 860, fl: 350, metric: 'Convective + turbulence hazard index',
       params: ['prob_tstorm_1h:p', 'wind_speed_FL350:kn', 'icing_potential_FL350:idx'], action: 'Hold departure or add a lateral offset', noun: 'airborne' },
     { id: 'zrh-lhr', mode: 'air', name: 'Flight ZRH → LHR', from: [47.4647, 8.5492, 'ZRH'], to: [51.47, -0.4543, 'LHR'], kmh: 780, fl: 370, metric: 'Convective + turbulence hazard index',
@@ -1836,6 +1884,7 @@
     { id: 'hou-sat', mode: 'ground', name: 'Evacuation Houston → San Antonio', from: [29.7604, -95.3698, 'Houston'], to: [29.4241, -98.4936, 'San Antonio'], kmh: 90, metric: 'Road-weather hazard index (flooding, gusts, visibility)',
       params: ['precip_1h:mm', 'wind_gusts_10m_1h:ms', 'visibility:m'], action: 'Stage convoys or move the contraflow window', noun: 'on the road' }
   ];
+var ORD_APP = { start: '2026-12-17T15:20:00Z', km: 40, kmh: 260, ceilHi: [77.6, 77.6, 77.6, 74.82, 70.776, 73.92, 76.883, 76.736, 70.837, 56.5, 49.7, 49.7, 52.1, 58.992, 62.029, 103.195, 171.011, 217.333, 230.504, 231.314, 230.487, 227.405, 215.494, 213.269, 205.912, 201.168, 198.228, 195.172, 206.438, 222.248, 235.243, 251.438, 261.935, 268.157, 269.433, 271.276, 269.308, 269.989, 285.766, 311.752, 325.1, 322.5, 319.738, 327.97, 327.166, 339.327, 341.578, 348.739], ceilLo: [169.133, 169.111, 169.097, 169.156, 169.252, 169.373, 169.444, 169.653, 207.186, 276.755, 345.587, 413.756, 481.092, 547.694, 613.808, 679.012, 743.445, 807.206, 847.162, 882.198, 916.448, 950.406, 975.913, 1010.047, 1040.22, 1074.568, 1105.583, 1131.815, 1138.58, 1140.802, 1140.862, 1143.873, 1145.723, 1149.045, 1150.744, 1152.339, 1148.728, 1144.43, 1140.716, 1138.469, 1139.234, 1132.954, 1124.069, 1125.706, 1119.299, 1112.749, 1107.255, 1101.853], visHi: [19958, 19467, 18808, 17941, 16905, 15872, 14977, 14138, 13135, 12092, 11450, 11272, 11379, 12053, 14473, 15768, 16551, 17534, 16927, 16246, 15975, 16092, 16463, 16831, 16781, 16183, 14759, 13045, 11494, 10237, 9368, 8771, 8309, 7941, 7591, 7211, 6796, 6398, 6102, 5952, 5969, 6178, 6643, 7401, 8445, 9905, 11856, 14069], visLo: [5308, 5345, 5383, 5419, 5456, 5491, 5526, 5560, 5663, 5825, 5987, 6149, 6310, 6472, 6632, 6793, 6954, 7114, 7197, 7264, 7330, 7396, 7456, 7522, 7584, 7650, 7713, 7765, 7744, 7720, 7693, 7669, 7642, 7616, 7589, 7561, 7529, 7495, 7460, 7428, 7397, 7359, 7319, 7288, 7249, 7209, 7170, 7122] };
   function trajKm(a, b) {
     var R = 6371, p = Math.PI / 180, dl = (b[1] - a[1]) * p, d = (b[0] - a[0]) * p;
     var h = Math.sin(d / 2) * Math.sin(d / 2) + Math.cos(a[0] * p) * Math.cos(b[0] * p) * Math.sin(dl / 2) * Math.sin(dl / 2);
