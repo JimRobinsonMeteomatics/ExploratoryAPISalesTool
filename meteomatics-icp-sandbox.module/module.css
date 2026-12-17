@@ -334,3 +334,8 @@
 
 .meteomatics-icp-sandbox .mm-traj-check { margin-top: 16px; }
 .meteomatics-icp-sandbox .mm-table td.mm-best { font-weight: 700; color: var(--mm-hi-text); }
+
+.meteomatics-icp-sandbox .mm-fp-section { margin-top: 18px; }
+.meteomatics-icp-sandbox .mm-fp-out { margin-top: 10px; }
+.meteomatics-icp-sandbox .mm-resources { display: flex; flex-wrap: wrap; gap: 10px; }
+.meteomatics-icp-sandbox .mm-resources:not(:empty) { margin-top: 16px; }

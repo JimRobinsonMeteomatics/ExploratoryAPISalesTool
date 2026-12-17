@@ -7,9 +7,8 @@
   data-mm-hsevent="{{ module.hubspot_event_name }}"
   data-mm-warm="{{ module.score_warm }}"
   data-mm-hot="{{ module.score_hot }}"
-  data-mm-route-energy="{{ module.route_energy }}"
-  data-mm-route-govav="{{ module.route_gov_aviation }}"
-  data-mm-route-cross="{{ module.route_cross }}"
+  data-mm-seg-ent="{{ module.seg_enterprise_at }}"
+  data-mm-seg-strat="{{ module.seg_strategic_at }}"
   aria-label="Meteomatics weather sandbox">
 
   <header class="mm-header">
@@ -216,6 +215,16 @@
     </div>
   </div>
 
+  <!-- Footprint: what the visitor runs -->
+  <div class="mm-fp-section">
+    <div class="mm-card mm-fp">
+      <h3 class="mm-card-title">Scope your pilot</h3>
+      <p class="mm-caption">Tell us what you run. We will show what a 1 km pilot would cover.</p>
+      <div class="mm-roi-form mm-fp-form" data-mm="fp-form"></div>
+      <p class="mm-caption mm-fp-out" data-mm="fp-out" aria-live="polite"></p>
+    </div>
+  </div>
+
   <!-- Value / ROI calculator -->
   <div class="mm-roi-section" data-mm="roi-section">
     <div class="mm-card mm-roi">
@@ -233,6 +242,11 @@
       <p class="mm-cta-row mm-cta-wide"><a class="mm-btn mm-btn-primary" data-mm="cta-dyn" data-mm-loc="calculator" href="#">Reach out to an expert to run your numbers →</a></p>
       <p class="mm-caption">Illustrative estimate from the numbers you enter and the editable assumptions shown. Not a quote or a guarantee. Nothing you type leaves your browser.</p>
     </div>
+  </div>
+
+  <div class="mm-resources">
+    {% if module.onepager_url.href %}<a class="mm-btn mm-btn-ghost" data-mm-res="download" href="{{ module.onepager_url.href }}" target="_blank" rel="noopener">{{ module.onepager_text }}</a>{% endif %}
+    {% if module.product_url.href %}<a class="mm-btn mm-btn-ghost" data-mm-res="product" href="{{ module.product_url.href }}" target="_blank" rel="noopener">{{ module.product_text }}</a>{% endif %}
   </div>
 
   <footer class="mm-footer">

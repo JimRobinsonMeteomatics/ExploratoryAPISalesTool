@@ -850,8 +850,8 @@
   function Sandbox(root) {
     var cfg = {
       devTab: root.getAttribute('data-mm-devtab') !== 'false', track: root.getAttribute('data-mm-track') !== 'false', hsEvent: (root.getAttribute('data-mm-hsevent') || '').trim(),
-      warm: parseInt(root.getAttribute('data-mm-warm'), 10) || 15, hot: parseInt(root.getAttribute('data-mm-hot'), 10) || 40,
-      routes: { energy: root.getAttribute('data-mm-route-energy') || 'Energy AE', government: root.getAttribute('data-mm-route-govav') || 'US Government & Aviation AE', aviation: root.getAttribute('data-mm-route-govav') || 'US Government & Aviation AE', insurance: root.getAttribute('data-mm-route-cross') || 'Cross-industry AE', retail: root.getAttribute('data-mm-route-cross') || 'Cross-industry AE' }
+      warm: parseInt(root.getAttribute('data-mm-warm'), 10) || 25, hot: parseInt(root.getAttribute('data-mm-hot'), 10) || 60,
+      segEnt: parseInt(root.getAttribute('data-mm-seg-ent'), 10) || 50, segStrat: parseInt(root.getAttribute('data-mm-seg-strat'), 10) || 250
     };
     var startIcp = root.getAttribute('data-icp'); if (!ICPS[startIcp]) startIcp = 'energy';
     var startHours = root.getAttribute('data-mm-horizon') === '24' ? 24 : 48;
@@ -875,36 +875,59 @@
      * Sales-facing: every scored action updates a 0-100 score, a tier (cold/warm/hot), the vertical the visitor
      * spent most effort on, and the AE route for that vertical. All of it travels with the events and the CTA link so
      * a HubSpot form can capture it in hidden fields. Weights are a starting heuristic: calibrate against closed-won. */
-    var eng = { score: 0, seen: {}, byV: {}, last: Date.now() };
+    var eng = { score: 0, seen: {}, byV: {}, last: Date.now(), txt: 0 }, fpVals = {};
+    /* points = base x multiplier. Multipliers: 1x browsing and time, 2x deliberate exploration and resource use,
+     * 3x typing in your own numbers, 5x asking for a call. */
     function engRule(name, props) {
       switch (name) {
-        case 'icp_selected': return [1, 'icp', 3];
-        case 'location_selected': return [1, 'loc', 4];
-        case 'tab_viewed': return props.view === 'lab' ? [3, 'tab:lab', 1] : props.view === 'traj' ? [4, 'tab:traj', 1] : props.view === 'dev' ? [5, 'tab:dev', 1] : null;
-        case 'lab_mode': return props.mode === 'today' ? [2, 'lab_live', 1] : null;
-        case 'ensemble_toggle': return [2, 'ensemble', 1];
-        case 'challenge_toggle': return [1, 'challenge', 1];
-        case 'challenge_guess': return [3, 'guess', 1];
-        case 'snippet_viewed': return [3, 'snip:' + props.snippet, 1];
-        case 'trajectory_scenario': return [3, 'traj', 3];
-        case 'verify_view': return [4, 'verify', 2];
-        case 'copy': return [6, 'copy', 2];
-        case 'roi_used': return [10, 'roi', 1];
-        case 'cta_click': return [20, 'cta', 1];
-        case 'dwell': return [1, 'dwell', 10];
+        case 'icp_selected': return [2, 'icp', 3, 1];
+        case 'location_selected': return [2, 'loc', 4, 1];
+        case 'tab_viewed': return props.view === 'lab' || props.view === 'traj' || props.view === 'dev' ? [4, 'tab:' + props.view, 1, 2] : null;
+        case 'lab_mode': return props.mode === 'today' ? [3, 'lab_live', 1, 2] : null;
+        case 'ensemble_toggle': return [3, 'ensemble', 1, 2];
+        case 'challenge_toggle': return [2, 'challenge', 1, 1];
+        case 'challenge_guess': return [3, 'guess', 1, 2];
+        case 'snippet_viewed': return [3, 'snip:' + props.snippet, 1, 1];
+        case 'trajectory_scenario': return [3, 'traj', 3, 2];
+        case 'verify_view': return [3, 'verify', 2, 2];
+        case 'copy': return [4, 'copy', 2, 2];
+        case 'text_entry': return eng.txt < 8 ? [5, 'txt:' + props.field, 1, 3] : null;
+        case 'resource_download': return [10, 'res:download', 2, 2];
+        case 'product_page': return [10, 'res:product', 2, 2];
+        case 'cta_click': return [10, 'cta', 1, 5];
+        case 'dwell': return [1, 'dwell', 15, 1];
       }
       return null;
     }
     function engTier() { return eng.score >= cfg.hot ? 'hot' : eng.score >= cfg.warm ? 'warm' : 'cold'; }
     function engVertical() { var best = state.icp, bv = -1; Object.keys(eng.byV).forEach(function (k) { if (eng.byV[k] > bv) { bv = eng.byV[k]; best = k; } }); return best; }
+    // Size read from what the visitor typed (asset counts x weight). A hint only: HubSpot company data should override it.
+    var FP = {
+      energy: [{ id: 'solar', label: 'Solar farms', w: 1 }, { id: 'wind', label: 'Wind farms', w: 1 }, { id: 'grid', label: 'Grid operation centres', w: 10 }, { id: 'lines', label: 'Power line (km)', w: 0.1 }],
+      aviation: [{ id: 'airports', label: 'Airports or bases', w: 5 }, { id: 'flights', label: 'Flights per day', w: 0.2 }, { id: 'ops', label: 'Flight ops centres', w: 10 }],
+      government: [{ id: 'juris', label: 'Jurisdictions covered', w: 3 }, { id: 'facilities', label: 'Critical facilities', w: 1 }, { id: 'eoc', label: 'Emergency ops centres', w: 10 }],
+      insurance: [{ id: 'props', label: 'Insured properties', w: 0.01 }, { id: 'regions', label: 'Regions underwritten', w: 5 }, { id: 'claims', label: 'Claims teams', w: 5 }],
+      retail: [{ id: 'stores', label: 'Stores', w: 1 }, { id: 'dcs', label: 'Distribution centres', w: 10 }, { id: 'regions', label: 'Regions served', w: 5 }]
+    };
+    function sizeIndex() { var t = 0; Object.keys(fpVals).forEach(function (k) { t += fpVals[k]; }); return t; }
+    function segment() { var x = sizeIndex(); return x >= cfg.segStrat ? 'strategic' : x >= cfg.segEnt ? 'enterprise' : 'commercial'; }
+    function region() {
+      var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* ignore */ }
+      if (/^America\//.test(tz)) return 'Americas';
+      if (/^(Europe|Africa|Atlantic)\//.test(tz) || /^Asia\/(Dubai|Riyadh|Qatar|Kuwait|Baghdad|Tehran|Jerusalem|Beirut|Muscat|Bahrain|Istanbul)/.test(tz)) return 'EMEA';
+      if (/^(Asia|Australia|Pacific|Indian)\//.test(tz)) return 'APAC';
+      return 'Unknown';
+    }
     function engagement() {
-      var v = engVertical(), sig = Object.keys(eng.seen).filter(function (k) { return k !== 'icp' && k !== 'loc' && k !== 'dwell'; }).map(function (k) { return k === 'traj' ? 'traj_scenarios' : k.replace(/^(tab|snip):/, ''); }).join(',');
-      return { score: Math.min(100, eng.score), tier: engTier(), vertical: v, route: cfg.routes[v] || cfg.routes.energy, priority: engTier() === 'hot' && v === 'energy', signals: sig.slice(0, 120) };
+      var v = engVertical(), seg = segment(), rg = region(), sig = Object.keys(eng.seen).filter(function (k) { return !/^(icp|loc|dwell)$/.test(k); }).map(function (k) { return k === 'traj' ? 'traj_scenarios' : k.replace(/^(tab|snip):/, ''); }).join(',');
+      // Commercial accounts go to the regional AE; enterprise and strategic are owned beyond region.
+      return { score: eng.score, tier: engTier(), vertical: v, segment: seg, region: rg, route: seg === 'commercial' ? 'Commercial AE · ' + rg : seg === 'enterprise' ? 'Enterprise AE' : 'Strategic AE', priority: engTier() === 'hot' && v === 'energy', signals: sig.slice(0, 120) };
     }
     function engAward(name, props) {
       var r = engRule(name, props || {}); if (!r) return false;
       var n = eng.seen[r[1]] || 0; if (n >= r[2]) return false;
-      eng.seen[r[1]] = n + 1; eng.score = Math.min(100, eng.score + r[0]); eng.byV[state.icp] = (eng.byV[state.icp] || 0) + r[0];
+      var pts = r[0] * r[3]; eng.seen[r[1]] = n + 1; eng.score += pts; eng.byV[state.icp] = (eng.byV[state.icp] || 0) + pts;
+      if (name === 'text_entry') eng.txt++;
       return true;
     }
     ['click', 'input', 'keydown', 'change'].forEach(function (ev) { root.addEventListener(ev, function () { eng.last = Date.now(); }, true); });
@@ -973,7 +996,7 @@
       var cb = $('challenge-btn'); if (cb) cb.innerHTML = ico('target') + '<span>' + (state.challenge === 'guess' ? 'Cancel challenge' : state.challenge === 'done' ? 'Try again' : 'Forecaster challenge: find the peak') + '</span>';
     }
     function renderAll() {
-      renderControls(); renderCTA(); renderRoi(); renderVerify();
+      renderControls(); renderCTA(); renderRoi(); renderVerify(); renderFootprint();
       if (!model || state.phase !== 'ready') return;
       renderCallout(); renderScore(); renderSpatial(); renderPayload(); renderAlert(); renderLearn();
       if (state.tab === 'viz' && charts === 'ready') renderChart();
@@ -1030,7 +1053,7 @@
           u.searchParams.set("utm_content", (state.custom ? "custom" : state.locId) + "-" + (tab || state.tab)),
           cfg.track && (function (E) {
             u.searchParams.set("mm_engagement_score", String(E.score)); u.searchParams.set("mm_engagement_tier", E.tier);
-            u.searchParams.set("mm_primary_vertical", E.vertical); u.searchParams.set("mm_ae_route", E.route); u.searchParams.set("mm_signals", E.signals);
+            u.searchParams.set("mm_primary_vertical", E.vertical); u.searchParams.set("mm_ae_route", E.route); u.searchParams.set("mm_segment_hint", E.segment); u.searchParams.set("mm_region_hint", E.region); u.searchParams.set("mm_signals", E.signals);
           })(engagement()),
           u.toString()
         );
@@ -1298,6 +1321,27 @@
         ds({ label: 'Action threshold', data: thr, borderColor: C.warn, borderWidth: 1.2, borderDash: [2, 4], pointHoverRadius: 0, noTip: true, order: 3 })] };
       if (tj.chart) { tj.chart.destroy(); tj.chart = null; }
       tj.chart = new window.Chart($('traj-chart').getContext('2d'), { type: 'line', data: data, options: o });
+    }
+
+    /* ---- footprint: what the visitor runs (typed numbers; scored 3x, sizes the account) ---- */
+    function renderFootprint() {
+      var box = $('fp-form'); if (!box) return;
+      var defs = FP[state.icp] || [], vals = fpVals;
+      box.innerHTML = '';
+      defs.forEach(function (d) {
+        var w = document.createElement('label'); w.className = 'mm-roi-field';
+        w.innerHTML = '<span class="mm-roi-lbl">' + esc(d.label) + '</span><span class="mm-roi-inrow"><input class="mm-input" type="text" inputmode="numeric" data-fp="' + d.id + '" placeholder="e.g. 12"' + (vals[state.icp + ':' + d.id + ':n'] ? ' value="' + vals[state.icp + ':' + d.id + ':n'] + '"' : '') + '></span>';
+        box.appendChild(w);
+      });
+      var parts = [], total = 0;
+      defs.forEach(function (d) { var n = vals[state.icp + ':' + d.id + ':n']; if (n) { parts.push(n + ' ' + d.label.toLowerCase()); total += +n; } });
+      $('fp-out').textContent = parts.length ? 'A 1 km pilot would cover ' + parts.join(', ') + '. We would start with your highest-exposure sites and compare against your own forecasts.' : 'Tell us what you run and we will scope a 1 km pilot around it.';
+    }
+    function onFootprint(inp) {
+      var id = inp.getAttribute('data-fp'), d = (FP[state.icp] || []).filter(function (x) { return x.id === id; })[0]; if (!d) return;
+      var n = Math.max(0, parseFloat(String(inp.value).replace(/[^0-9.]/g, '')) || 0);
+      fpVals[state.icp + ':' + id + ':n'] = n || ''; fpVals[state.icp + ':' + id] = n * d.w;
+      if (n) track('text_entry', { field: state.icp + ':' + id }); renderFootprint();
     }
 
     /* ---- value calculator (ROI) and verification panel; ported from the deployed module ---- */
@@ -1894,6 +1938,14 @@
         track('cta_click', { text: (a.textContent || '').trim() });
         if (a.getAttribute('data-mm') === 'cta-dyn') a.href = ctaUrl(a.getAttribute('data-mm-loc') || void 0, a.getAttribute('data-mm-url') || void 0); else if (a.classList.contains('mm-cta')) a.href = ctaUrl('footer');
       }
+    });
+    root.addEventListener('change', function (e) {
+      var t = e.target; if (!t || !t.hasAttribute) return;
+      if (t.hasAttribute('data-fp')) return onFootprint(t);
+      if (t.hasAttribute('data-roi-in') || t.hasAttribute('data-roi-invest')) track('text_entry', { field: state.icp + ':roi:' + (t.getAttribute('data-roi-in') || 'invest') });
+    });
+    root.addEventListener('click', function (e) {
+      var a = e.target.closest('a[data-mm-res]'); if (a && root.contains(a)) track(a.getAttribute('data-mm-res') === 'download' ? 'resource_download' : 'product_page', { href: a.href });
     });
     var roiTracked = false;
     root.addEventListener('input', function (e) { if (!roiTracked && e.target.hasAttribute && (e.target.hasAttribute('data-roi-in') || e.target.hasAttribute('data-roi-invest'))) { roiTracked = true; track('roi_used'); } });

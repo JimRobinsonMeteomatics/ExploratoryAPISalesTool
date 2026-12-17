@@ -195,8 +195,8 @@
     "type": "number",
     "required": false,
     "locked": false,
-    "default": 15,
-    "help_text": "Internal. Visitors at or above this score are tagged warm. Never shown on the page."
+    "default": 25,
+    "help_text": "Internal. Score is points x multiplier (1x browsing, 2x deliberate exploration and resources, 3x typed numbers, 5x call request). Never shown on the page."
   },
   {
     "name": "score_hot",
@@ -204,34 +204,79 @@
     "type": "number",
     "required": false,
     "locked": false,
-    "default": 40,
-    "help_text": "Internal. Visitors at or above this score are tagged hot (route to an AE). Calibrate against closed-won deals."
+    "default": 60,
+    "help_text": "Internal. Visitors at or above this score are tagged hot. Calibrate against closed-won deals."
   },
   {
-    "name": "route_energy",
-    "label": "AE route: Energy",
+    "name": "seg_enterprise_at",
+    "label": "Size read: enterprise at",
+    "type": "number",
+    "required": false,
+    "locked": false,
+    "default": 50,
+    "help_text": "Internal. Asset index (typed counts x weights) at which a visitor reads as enterprise. A hint; HubSpot company data should override it."
+  },
+  {
+    "name": "seg_strategic_at",
+    "label": "Size read: strategic at",
+    "type": "number",
+    "required": false,
+    "locked": false,
+    "default": 250,
+    "help_text": "Internal. Asset index at which a visitor reads as strategic."
+  },
+  {
+    "name": "onepager_url",
+    "label": "One-pager link",
+    "type": "url",
+    "required": false,
+    "locked": false,
+    "supported_types": [
+      "EXTERNAL",
+      "CONTENT",
+      "FILE"
+    ],
+    "default": {
+      "content_id": null,
+      "href": "",
+      "type": "EXTERNAL"
+    },
+    "help_text": "Optional. Scored as a 2x action when clicked."
+  },
+  {
+    "name": "onepager_text",
+    "label": "One-pager button text",
     "type": "text",
     "required": false,
     "locked": false,
-    "default": "Energy AE",
-    "help_text": "Value written to the mm_ae_route hidden field when Energy is the visitor's main vertical."
+    "default": "Download the one-pager",
+    "help_text": "Button label."
   },
   {
-    "name": "route_gov_aviation",
-    "label": "AE route: Government and Aviation (US)",
+    "name": "product_url",
+    "label": "Product page link",
+    "type": "url",
+    "required": false,
+    "locked": false,
+    "supported_types": [
+      "EXTERNAL",
+      "CONTENT",
+      "FILE"
+    ],
+    "default": {
+      "content_id": null,
+      "href": "",
+      "type": "EXTERNAL"
+    },
+    "help_text": "Optional. Scored as a 2x action when clicked."
+  },
+  {
+    "name": "product_text",
+    "label": "Product page button text",
     "type": "text",
     "required": false,
     "locked": false,
-    "default": "US Government & Aviation AE",
-    "help_text": "Value for Government or Aviation."
-  },
-  {
-    "name": "route_cross",
-    "label": "AE route: cross-industry",
-    "type": "text",
-    "required": false,
-    "locked": false,
-    "default": "Cross-industry AE",
-    "help_text": "Value for Insurance, Retail and other verticals."
+    "default": "See the products",
+    "help_text": "Button label."
   }
 ]
