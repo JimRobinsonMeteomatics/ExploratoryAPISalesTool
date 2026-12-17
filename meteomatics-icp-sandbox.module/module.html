@@ -87,6 +87,7 @@
   <div class="mm-tabs" role="tablist" aria-label="View">
     <button type="button" class="mm-tab" role="tab" data-mm-tab="viz" aria-selected="true">Operational Visualizer</button>
     <button type="button" class="mm-tab" role="tab" data-mm-tab="lab" aria-selected="false">Model Lab</button>
+    <button type="button" class="mm-tab" role="tab" data-mm-tab="traj" aria-selected="false">Trajectory Lab</button>
     <button type="button" class="mm-tab" role="tab" data-mm-tab="dev" aria-selected="false">MCP &amp; Developer Payload</button>
   </div>
 
@@ -150,6 +151,27 @@
       </div>
       <p class="mm-cta-row"><a class="mm-btn mm-btn-primary" data-mm="cta-dyn" data-mm-loc="lab" href="#">Ask for a trial</a></p>
     </div>
+  </div>
+
+  <!-- Trajectory Lab -->
+  <div class="mm-panel" data-mm-panel="traj" role="tabpanel" hidden>
+    <div class="mm-lab-bar">
+      <div class="mm-chips" data-mm="traj-chips" role="group" aria-label="Route scenario"></div>
+      <label class="mm-traj-dep"><span class="mm-label">Departure shift <b data-mm="traj-dep-val">+0 h</b></span>
+        <input type="range" min="-6" max="12" step="1" value="0" data-mm="traj-dep" aria-label="Departure shift in hours"></label>
+    </div>
+    <div class="mm-callout" data-mm="traj-callout" role="note"></div>
+    <div class="mm-viz-grid mm-lab-grid">
+      <div class="mm-card"><div class="mm-chart-wrap" data-msg="Loading charts…"><canvas data-mm="traj-chart" aria-label="Hazard along the route, 1 km versus 10 km" role="img"></canvas></div></div>
+      <div class="mm-card"><h3 class="mm-card-title">Route scorecard</h3><div data-mm="traj-score"></div></div>
+    </div>
+    <div class="mm-card mm-traj-map-card"><h3 class="mm-card-title">Route hazard map</h3><div data-mm="traj-map" class="mm-traj-map"></div>
+      <p class="mm-caption" data-mm="traj-note"></p></div>
+    <div class="mm-card mm-snippet-card">
+      <div class="mm-card-head"><h3 class="mm-card-title">One call, every waypoint · <code>get_weather_for_trajectory</code></h3><button type="button" class="mm-btn mm-btn-ghost" data-mm-copy="traj">Copy</button></div>
+      <pre class="mm-code"><code data-mm="traj-code"></code></pre>
+    </div>
+    <p class="mm-cta-row"><a class="mm-btn mm-btn-primary" data-mm="cta-dyn" data-mm-loc="trajectory" href="#">Ask for a trial</a></p>
   </div>
 
   <!-- Tab 2 -->

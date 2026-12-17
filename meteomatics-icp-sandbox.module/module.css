@@ -322,3 +322,12 @@
 .meteomatics-icp-sandbox .mm-roi-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; align-content: start; }
 .meteomatics-icp-sandbox .mm-roi-form .mm-roi-group { grid-column: 1 / -1; }
 .meteomatics-icp-sandbox.mm-narrow .mm-roi-form { grid-template-columns: minmax(0, 1fr); }
+.meteomatics-icp-sandbox .mm-traj-dep { display: grid; gap: 4px; min-width: 220px; }
+.meteomatics-icp-sandbox .mm-traj-dep input { width: 100%; accent-color: var(--mm-hi); }
+.meteomatics-icp-sandbox .mm-traj-map-card { margin-top: 16px; }
+.meteomatics-icp-sandbox .mm-traj-map svg { width: 100%; height: auto; display: block; max-height: 260px; }
+.meteomatics-icp-sandbox .mm-traj-map text { fill: var(--mm-muted); font: 11px var(--mm-font, sans-serif); }
+.meteomatics-icp-sandbox .mm-traj-kpi { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--mm-border); font-size: 13px; }
+.meteomatics-icp-sandbox .mm-traj-kpi:last-child { border-bottom: 0; }
+.meteomatics-icp-sandbox .mm-traj-kpi b { font-variant-numeric: tabular-nums; }
+.meteomatics-icp-sandbox .mm-traj-bad { color: #FF6C55; }
