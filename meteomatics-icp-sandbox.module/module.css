@@ -83,7 +83,7 @@
 .meteomatics-icp-sandbox .mm-step b { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 6px; border-radius: 50%; background: var(--mm-on-bg); color: var(--mm-on-fg); font-size: 10px; letter-spacing: 0 !important; }
 
 /* Industry selector */
-.meteomatics-icp-sandbox .mm-icp-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+.meteomatics-icp-sandbox .mm-icp-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 20px; }
 .meteomatics-icp-sandbox .mm-icp {
   display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; text-align: left; cursor: pointer;
   padding: 14px 16px; border-radius: var(--mm-radius); background: var(--mm-panel); border: 1px solid var(--mm-border); box-shadow: var(--mm-shadow);
@@ -92,6 +92,7 @@
 .meteomatics-icp-sandbox .mm-icp:hover { border-color: var(--mm-border-strong); transform: translateY(-1px); }
 .meteomatics-icp-sandbox .mm-icp-dot { grid-row: 1 / span 2; width: 12px; height: 12px; border-radius: 50%; background: var(--mm-muted); box-shadow: 0 0 0 1px rgba(0, 54, 82, .2); }
 .meteomatics-icp-sandbox .mm-icp[data-icp-btn="energy"] .mm-icp-dot { background: #1d9a7e; }
+.meteomatics-icp-sandbox .mm-icp[data-icp-btn="government"] .mm-icp-dot { background: #08647e; }
 .meteomatics-icp-sandbox .mm-icp[data-icp-btn="aviation"] .mm-icp-dot { background: #57a2be; }
 .meteomatics-icp-sandbox .mm-icp[data-icp-btn="insurance"] .mm-icp-dot { background: #ff6c55; }
 .meteomatics-icp-sandbox .mm-icp[data-icp-btn="retail"] .mm-icp-dot { background: #d0f083; }

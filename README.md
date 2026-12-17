@@ -56,7 +56,8 @@ npm run preview         # renders dist/preview.html (add `-- --theme=dark --icp=
 **Known gaps / next steps (by business priority: Energy → US Government → Aviation → Insurance & Ag)**
 
 - Energy is first and is the default; it has the verification study, ROI calculator and the most locations.
-- There is **no Government or Agriculture vertical** in the code yet (the live page's `data-icp="government"` silently falls back to Energy). Adding one means a new entry in `ICPS`, `PARAMS`, `LEARN`, `ROI`, a data builder, and a stored snapshot; that needs content/data decisions rather than just code.
+- **Government & Public Safety is scaffolded** (second tab, three US presets: Houston, Tampa Bay, Denver Front Range; its own learn copy, alert, scorecard and ROI calculator). It reuses the insurance data engine with public-safety framing and has **no stored real-data snapshot**, so it is badged "Illustrative data". To make it real, add `SNAPSHOT.government.<houston|tampa|denver>` runs (same shape as `SNAPSHOT.insurance`) and confirm the preset profiles and ROI wording with the team; see the `TODO(government)` note in `module.js`.
+- There is no Agriculture vertical yet.
 - `data/snapshot.json` contains stored runs for `northsea` and `desolar` (Energy) that no preset uses. `pjm` and `germany` have no stored run and show "Illustrative data".
 
 ## Engagement tracking

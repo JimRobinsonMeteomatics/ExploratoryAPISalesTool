@@ -18,6 +18,7 @@
     energy:    ['wind_speed_90m:ms', 'wind_dir_90m:d', 'global_rad:W', 'direct_rad:W', 't_2m:C'],
     aviation:  ['prob_tstorm_1h:p', 'icing_potential_FL100:idx', 'wind_shear_FL300_FL390:ms', 'wind_speed_FL300:kn', 'visibility:m', 'cloud_base_agl:m'],
     insurance: ['wind_gusts_10m_1h:ms', 'hail_1h:cm', 'precip_1h:mm', 't_2m:C'],
+    government: ['wind_gusts_10m_1h:ms', 'hail_1h:cm', 'precip_1h:mm', 't_2m:C'],
     retail:    ['heat_index:C', 't_2m:C', 'pm2p5:ugm3']
   };
   // ecmwf-ifs is the 10 km-class global comparator (native grid ~9 km). Note the API also downscales it to 90 m,
@@ -68,6 +69,18 @@
     }
   };
 
+  /* Government & Public Safety (scaffold). Reuses the insurance engine (gusts, hail, rain, severity index) with public-safety framing.
+   * TODO(government): no stored real-data snapshot yet, so every location is badged "Illustrative data". To make it real, add
+   * SNAPSHOT.government.<locId> runs (same shape as SNAPSHOT.insurance), then confirm the preset profiles below. */
+  ICPS.government = {
+    label: 'Government & Public Safety', spatialType: 'swath', spatialTitle: 'Storm footprint · 12 × 12 km (illustrative)',
+    presets: [
+      { id: 'houston', name: 'Houston (Harris Co., TX)', lat: 29.76, lon: -95.37, prof: { gust: 75, hailSize: 2.0, hailPeak: 35, precip: 60, cMean: 36, cSd: 11 } },
+      { id: 'tampa', name: 'Tampa Bay (FL)', lat: 27.95, lon: -82.46, prof: { gust: 110, hailSize: 1.0, hailPeak: 20, precip: 45, cMean: 40, cSd: 13 } },
+      { id: 'denver', name: 'Denver Front Range (CO)', lat: 39.74, lon: -104.99, prof: { gust: 85, hailSize: 4.5, hailPeak: 75, precip: 30, cMean: 34, cSd: 11 } }
+    ]
+  };
+
   ICPS.retail = {
     label: 'Retail & Pharmacy', spatialType: 'stores', spatialTitle: 'Store network · 12 × 12 km (illustrative)',
     presets: [
@@ -94,6 +107,11 @@
       'Rain rate matters as much as total. A flash-flood hour looks tame once it is averaged over a coarse cell.',
       'Severity here is a simple illustrative index (gust damage curve, hail size and rain rate), not a loss model.'],
       hook: 'Run this on your policy locations and event footprints.' },
+    government: { title: 'Why 1 km matters for emergency management', bullets: [
+      'Flash-flood cells, gust fronts and hail swaths are a few kilometres wide. County-wide averages hide the neighbourhoods that need the response.',
+      'Activation timing is the cost driver. Standing crews, closing roads or opening shelters too early is expensive; too late is worse. Narrower, earlier warnings reduce both.',
+      'Severity here is a simple illustrative index (gust damage curve, hail size and rain rate), not an official warning product. Always follow your agency\'s own thresholds and the National Weather Service.'],
+      hook: 'Run this on your jurisdictions, critical facilities and road network.' },
     retail: { title: 'Why 1 km matters for store-level patient alerts', bullets: [
       'Heat and air quality affect people where they live and shop, not at a model-cell centre. Store-level data lets you alert the right pharmacies.',
       'Heat index combines temperature and humidity; PM2.5 is fine particulate matter. Thresholds used here: heat index 32 °C (caution) and 39 °C (danger); PM2.5 35 µg/m³ (unhealthy for sensitive groups).',
@@ -185,6 +203,7 @@
     air: '<path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/><path d="M3 16h7"/>',
     shield: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
     target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+    alert: '<path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
     flask: '<path d="M9 3h6M10 3v6l-5.5 9.5A1.5 1.5 0 0 0 5.8 21h12.4a1.5 1.5 0 0 0 1.3-2.5L14 9V3"/><path d="M7.5 15h9"/>'
   };
   var EMOJI_ICON = { '⚡': 'bolt', '✈️': 'plane', '⛈️': 'storm', '🌀': 'swirl', '🌡️': 'thermo', '🌫️': 'fog', '💊': 'pill', '😷': 'air', '🛡️': 'shield', '🎯': 'target', '🔬': 'flask' };
@@ -517,12 +536,18 @@
       if (shMax >= 25) { var kS = argMax(s.sh1); return { icon: '🌀', channel: 'Flight planning · push', title: 'Jet-stream shear · ' + hourLabel(t[kS]), body: 'FL300–FL390 wind shear reaches ' + f(shMax) + ' m/s near ' + loc + ' around ' + hourLabel(t[kS]) + '. Expect moderate or greater turbulence risk on routes crossing the jet.', lead: '' }; }
       return { icon: '✈️', channel: 'Ops control · push', title: 'No alert needed', body: 'No operational hazard above alert thresholds at ' + loc + ' in this window (peak thunderstorm probability ' + f(pkT) + '%, minimum visibility ' + f(minV, 1) + ' km).', lead: '' };
     }
+    if (m.icp === 'government') {
+      var gS = maxOf(s.s1), gPk = maxOf(s.pr1), gGust = maxOf(s.g1), act = gS >= m.threshold;
+      return { icon: 'alert', channel: 'Emergency ops · push + SMS + CAP', title: (act ? 'Activation watch · ' : 'Monitor · ') + hourLabel(t[k]),
+        body: (act ? 'Severe-weather impacts are likely near ' : 'Conditions stay below the activation trigger near ') + loc + ' around ' + hourLabel(t[k]) + '. Severity peaks at ' + f(gS) + ' (trigger ' + m.threshold + '), rain up to ' + f(gPk) + ' mm/h, gusts up to ' + f(gGust) + ' km/h.' + (act ? ' Consider pre-staging crews and reviewing road-closure and shelter plans.' : ' No activation needed on this forecast.'),
+        lead: 'A 10 km feed peaks at severity ' + f(maxOf(s.s10)) + ', so ' + (maxOf(s.s10) < m.threshold && act ? 'it would not have triggered this alert.' : 'it can misplace where and when the response is needed.') };
+    }
     var mxS = maxOf(s.s1), pk = maxOf(s.pr1), gpk = maxOf(s.g1) * 3.6;
     if (mxS >= m.threshold) return { icon: '🛡️', channel: 'Claims ops · push + email', title: 'Claims watch · ' + hourLabel(t[k]), body: 'Exposure severity peaks at ' + f(mxS) + ' (trigger ' + m.threshold + ') near ' + loc + ' around ' + hourLabel(t[k]) + ': gusts to ' + f(gpk) + ' km/h, rain up to ' + f(pk) + ' mm/h, hail up to ' + f(maxOf(s.hs1), 1) + ' cm. Pre-position adjusters and notify insureds.', lead: 'The 10 km model peaks at ' + f(maxOf(s.s10)) + ', below the trigger.' };
     return { icon: '🛡️', channel: 'Claims ops · push', title: 'Watch only', body: 'Severity peaks at ' + f(mxS) + ', below the ' + m.threshold + ' trigger, near ' + loc + '. Peak rain ' + f(pk) + ' mm/h, gusts ' + f(gpk) + ' km/h. No claims alert is sent.', lead: '' };
   }
 
-  var KEY_PARAM = { energy: 'wind_speed_90m:ms', aviation: 'prob_tstorm_1h:p', insurance: 'wind_gusts_10m_1h:ms', retail: 'heat_index:C' };
+  var KEY_PARAM = { energy: 'wind_speed_90m:ms', aviation: 'prob_tstorm_1h:p', insurance: 'wind_gusts_10m_1h:ms', government: 'wind_gusts_10m_1h:ms', retail: 'heat_index:C' };
   function snapshotEvent(icp, snap, n) {
     var hi = snap.hi[KEY_PARAM[icp]], lo = snap.lo[KEY_PARAM[icp]]; if (!hi) return null;
     var best = -1, k = null;
@@ -549,6 +574,16 @@
     var m = state.icp === 'energy' ? buildEnergy(ctx) : state.icp === 'aviation' ? buildAviation(ctx) : state.icp === 'retail' ? buildRetail(ctx) : buildInsurance(ctx);
     m.icp = state.icp; m.rec = rec; m.loc = loc; m.times = times; m.labels = times.map(hourLabel); m.seed = seed; m.icp = state.icp;
     m.snap = snap; m.source = snap ? 'snapshot' : 'synthetic';
+    if (state.icp === 'government') {
+      var gs = m.series, gl = m.labels;
+      m.callout = { icon: 'alert', lines: [
+        'Peak gusts reach <b>' + f(maxOf(gs.g1)) + ' km/h</b> at 1 km vs <b>' + f(maxOf(gs.g10)) + ' km/h</b> on the 10 km model. Rain peaks at <b>' + f(maxOf(gs.pr1), 1) + ' mm/h</b> (10 km: ' + f(maxOf(gs.pr10), 1) + ') with <b>' + f(gs.a1[gs.a1.length - 1]) + ' mm</b> accumulated over the window.',
+        'Hazard severity peaks at <b>' + f(maxOf(gs.s1)) + '</b> around ' + gl[m.kPeak] + ' (10 km: ' + f(maxOf(gs.s10)) + '), ' + (maxOf(gs.s1) >= m.threshold ? 'above' : 'below') + ' the illustrative ' + m.threshold + '-pt activation trigger. Use it to time crew staging, road closures and shelter decisions.'] };
+      m.score = { title: 'Public-safety exposure', rows: [
+        { label: 'Peak wind gust', hi: maxOf(gs.g1), lo: maxOf(gs.g10), unit: ' km/h', max: Math.max(maxOf(gs.g1), maxOf(gs.g10)) * 1.1 },
+        { label: 'Peak severity index', hi: maxOf(gs.s1), lo: maxOf(gs.s10), unit: '', max: 100 },
+        { label: 'Peak rain rate', hi: maxOf(gs.pr1), lo: maxOf(gs.pr10), unit: ' mm/h', max: Math.max(maxOf(gs.pr1), maxOf(gs.pr10), 1) * 1.1 }] };
+    }
     m.alert = makeAlert(m, ctx);
     m.hiModel = snap ? snap.hiModel : hiresModel(loc.lat, loc.lon);
     m.hiLabel = m.hiModel === 'mm-us1k' ? '1 km (US1k)' : m.hiModel === 'mm-euro1k' ? '1 km (Euro1k)' : '1 km / 90 m';
@@ -754,7 +789,7 @@
     o.scales.y2 = { display: false, min: 0, max: Math.max(1, s.a1[s.a1.length - 1]) * 3.2 };
     var A = o.plugins.annotation.annotations;
     A.thr = { type: 'line', yScaleID: 'y', yMin: m.threshold, yMax: m.threshold, borderColor: C.warn, borderWidth: 1.4, borderDash: [6, 4],
-      label: { display: true, content: 'Claims trigger (' + m.threshold + ')', position: 'start', color: '#fff', backgroundColor: rgba(C.warn, 0.85), font: { size: 10 }, padding: 3 } };
+      label: { display: true, content: (m.icp === 'government' ? 'Activation trigger (' : 'Claims trigger (') + m.threshold + ')', position: 'start', color: '#fff', backgroundColor: rgba(C.warn, 0.85), font: { size: 10 }, padding: 3 } };
     A.peak = { type: 'point', xValue: m.kPeak, yValue: s.s1[m.kPeak], yScaleID: 'y', radius: 6, backgroundColor: 'transparent', borderColor: C.accent, borderWidth: 2 };
     return { type: 'line', data: { labels: m.labels, datasets: datasets }, options: o };
   }
@@ -809,7 +844,7 @@
   /* ------------------------------------------------------------------ *
    * 8. Sandbox instance: state machine + rendering
    * ------------------------------------------------------------------ */
-  var PEAK_WORD = { energy: 'biggest generation swing', aviation: 'peak thunderstorm risk', insurance: 'worst exposure', retail: 'peak patient risk' };
+  var PEAK_WORD = { energy: 'biggest generation swing', aviation: 'peak thunderstorm risk', insurance: 'worst exposure', government: 'worst conditions', retail: 'peak patient risk' };
 
   function Sandbox(root) {
     var cfg = {
@@ -1006,7 +1041,7 @@
     }
     function renderLab() {
       var L = labData(), empty = $('lab-empty'), body = $('lab-body');
-      if (!L) { empty.hidden = false; body.hidden = true; empty.textContent = 'The Model Lab compares real model runs for the preset locations. Pick a preset (custom locations use synthetic data and have no model comparison).'; return; }
+      if (!L) { empty.hidden = false; body.hidden = true; empty.textContent = 'The Model Lab compares stored real model runs. This location has no stored run yet, so there is nothing to compare. Try another preset.'; return; }
       empty.hidden = true; body.hidden = false;
       var C = themeColors(root), colors = { hi: C.accent };
       $$('[data-mm-labmode]').forEach(function (b) { var md = b.getAttribute('data-mm-labmode'); b.setAttribute('aria-pressed', String(md === L.mode)); b.disabled = md === 'event' ? !L.okE : !L.okT; });
@@ -1245,6 +1280,29 @@
                 ["Weather claims paid", f.m(v.claims) + " / yr"],
                 ["× " + v.move + "% where warning allows action", f.m(act) + " addressable loss / yr"],
                 ["× " + v.cut + "% avoided when warned", f.m((act * v.cut) / 100) + " / yr avoided"],
+              ],
+            };
+          },
+        },
+        government: {
+          title: "What weather response costs your jurisdiction",
+          intro:
+            "Avoidable cost = weather activations per year × cost of each activation × the share that is precautionary or mistimed. Enter your numbers; edit the assumptions.",
+          fields: [
+            { id: "events", g: "you", label: "Weather activations per year", unit: "events", def: 12, min: 0, hint: "Storm, flood, heat and winter-weather responses that mobilise crews, close roads or open shelters." },
+            { id: "cost", g: "you", label: "Average cost per activation", unit: "$cur", def: 250000, min: 0, hint: "Overtime, equipment, materials and shelter operations. Use your own figure." },
+            { id: "over", g: "assume", label: "Share of activation cost that is precautionary or mistimed", unit: "%", def: 25, min: 0, max: 100, hint: "Scenario. Broad, early or late warnings mobilise resources for the wrong place or time." },
+            { id: "cut", g: "assume", label: "Share of that cost avoided with 1 km warnings", unit: "%", def: 20, min: 0, max: 100, hint: "Scenario, not a guarantee. Measure it in a pilot against your own events." },
+          ],
+          calc: function (v, f) {
+            var tot = v.events * v.cost, waste = (tot * v.over) / 100;
+            return {
+              cost: waste,
+              cut: v.cut / 100,
+              steps: [
+                ["Annual activation cost", f.m(tot) + " / yr"],
+                ["× " + v.over + "% precautionary or mistimed", f.m(waste) + " avoidable / yr"],
+                ["× " + v.cut + "% avoided with 1 km warnings", f.m((waste * v.cut) / 100) + " / yr avoided"],
               ],
             };
           },
