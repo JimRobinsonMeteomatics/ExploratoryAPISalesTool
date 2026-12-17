@@ -1828,9 +1828,9 @@
   var TRAJ_N = 48, TRAJ_THR = 55;
   var TRAJ = [
     { id: 'atl-ord', mode: 'air', name: 'Flight ATL → ORD', from: [33.6407, -84.4277, 'ATL'], to: [41.9742, -87.9073, 'ORD'], kmh: 860, fl: 350, metric: 'Convective + turbulence hazard index',
-      params: ['prob_tstorm_1h:p', 'wind_speed_FL350:kn', 'turbulence_cat_FL350:idx'], action: 'Hold departure or add a lateral offset', noun: 'airborne' },
+      params: ['prob_tstorm_1h:p', 'wind_speed_FL350:kn', 'icing_potential_FL350:idx'], action: 'Hold departure or add a lateral offset', noun: 'airborne' },
     { id: 'zrh-lhr', mode: 'air', name: 'Flight ZRH → LHR', from: [47.4647, 8.5492, 'ZRH'], to: [51.47, -0.4543, 'LHR'], kmh: 780, fl: 370, metric: 'Convective + turbulence hazard index',
-      params: ['prob_tstorm_1h:p', 'wind_speed_FL370:kn', 'turbulence_cat_FL370:idx'], action: 'Hold departure or add a lateral offset', noun: 'airborne' },
+      params: ['prob_tstorm_1h:p', 'wind_speed_FL370:kn', 'icing_potential_FL370:idx'], action: 'Hold departure or add a lateral offset', noun: 'airborne' },
     { id: 'dfw-okc', mode: 'ground', name: 'Freight Dallas → Oklahoma City', from: [32.7767, -96.797, 'Dallas'], to: [35.4676, -97.5164, 'Oklahoma City'], kmh: 85, metric: 'Road-weather hazard index (ice, rain, visibility, gusts)',
       params: ['t_2m:C', 'precip_1h:mm', 'visibility:m', 'wind_gusts_10m_1h:ms'], action: 'Re-time the dispatch or stage the driver', noun: 'on the road' },
     { id: 'hou-sat', mode: 'ground', name: 'Evacuation Houston → San Antonio', from: [29.7604, -95.3698, 'Houston'], to: [29.4241, -98.4936, 'San Antonio'], kmh: 90, metric: 'Road-weather hazard index (flooding, gusts, visibility)',
